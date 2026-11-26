@@ -1,10 +1,8 @@
-// Pega aquí la configuración de tu proyecto de Firebase
-// (Consola de Firebase → Configuración del proyecto → Tus apps → Web → firebaseConfig).
-// No es secreta: la seguridad la ponen las reglas de database.rules.json.
+// Configuración pública de Firebase (no es secreta: la seguridad la ponen las reglas de database.rules.json).
 window.FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  databaseURL: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyByI9drmvi4a9QQ3HMrlwrBQYfa-0ofbTg",
+  authDomain: "verbo-dash.firebaseapp.com",
+  databaseURL: "https://verbo-dash-default-rtdb.firebaseio.com",
+  projectId: "verbo-dash",
+  appId: "1:172101669624:web:afd4ff23c6b4c5b1ba210d"
 };
