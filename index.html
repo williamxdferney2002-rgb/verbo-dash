@@ -514,7 +514,7 @@ function renderPlayerCards(box,kick){
 /* ================= anfitrión ================= */
 let cfg={...DEF_CFG},hostTimer=null;
 function initHostSelects(){
-  for(const id of['#lvFrom','#lvTo']){const s=$(id);s.replaceChildren();for(const [n,name,ic,mcer] of LEVELS){const o=document.createElement('option');o.value=n;o.textContent=`${n}. ${ic} ${name} (${mcer})`;s.append(o)}}
+  for(const id of['#lvFrom','#lvTo']){const s=$(id);s.replaceChildren();for(const [n,name,,mcer] of LEVELS){const o=document.createElement('option');o.value=n;o.textContent=`${n}. ${name} (${mcer})`;s.append(o)}}
   const tc=$('#typeChecks');tc.replaceChildren();
   for(const [k,v] of Object.entries(TYPES)){const l=document.createElement('label');l.className='check';const i=document.createElement('input');i.type='checkbox';i.value=k;i.id='ty_'+k;l.append(i,document.createTextNode(v));tc.append(l)}
   syncCfgUI();
