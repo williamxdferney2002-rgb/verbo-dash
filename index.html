@@ -68,6 +68,8 @@ input:focus,select:focus{border-color:var(--grape)}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .check{display:flex;flex-direction:row;align-items:center;gap:6px;background:#f7f4ff;border:2px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);font-size:.9rem}
 .check input{width:auto;margin:0}
+.check em{font-style:normal;opacity:.6;font-size:.8em}
+.linkb{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 .bigtime{font-family:var(--display);font-size:clamp(2.2rem,7vw,3.4rem);font-weight:800;font-variant-numeric:tabular-nums}
 .waitav{width:160px;height:160px;align-self:center}
 canvas.full{width:100%;display:block}
@@ -155,6 +157,17 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
     </div>
   </section>
 
+  <!-- PRÁCTICA: elegir temáticas -->
+  <section id="soloCfg" class="card" hidden>
+    <h2>¿Qué quieres practicar?</h2>
+    <p class="muted" style="margin:0">Marca una o varias temáticas. Las preguntas saldrán solo de lo que elijas.</p>
+    <div class="small muted" style="font-weight:800"><button type="button" class="linkb" data-all="soloTh">todas</button> · <button type="button" class="linkb" data-none="soloTh">ninguna</button></div>
+    <div class="checks" id="soloTh"></div>
+    <p class="msg" id="soloMsg"></p>
+    <button class="btn y block" id="soloGo" style="font-size:1.3rem">▶ Empezar</button>
+    <button class="btn w" id="soloBack">Volver</button>
+  </section>
+
   <!-- PERFIL -->
   <section id="profile" class="card" hidden>
     <h2>Elige tu personaje</h2>
@@ -198,9 +211,9 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
         <button class="mode" data-mode="tiempo" aria-pressed="false"><b>⏱️ Contra reloj</b><span class="small muted">Gana quien avance más metros antes de que se acabe el tiempo.</span></button>
         <button class="mode" data-mode="lejos" aria-pressed="false"><b>🔋 Una sola carga</b><span class="small muted">Solo cuentan las preguntas del inicio. Llega lo más lejos posible.</span></button>
       </div>
-      <div class="row">
-        <label for="lvFrom">Desde el nivel<select id="lvFrom"></select></label>
-        <label for="lvTo">Hasta el nivel<select id="lvTo"></select></label>
+      <div>
+        <div class="small muted" style="font-weight:800;margin-bottom:6px">Temáticas de la carrera <button type="button" class="linkb" data-all="thChecks">todas</button> · <button type="button" class="linkb" data-none="thChecks">ninguna</button></div>
+        <div class="checks" id="thChecks"></div>
       </div>
       <div class="row">
         <label for="warmSel">Ronda de preguntas inicial<select id="warmSel"><option value="30">30 segundos</option><option value="45" selected>45 segundos</option><option value="60">1 minuto</option><option value="90">1 min 30 s</option></select></label>
@@ -290,7 +303,7 @@ const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60
 const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
 const clean=s=>String(s??'').slice(0,16);
 function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const screens=['home','profile','wait','host','hostRace','podium'];
+const screens=['home','soloCfg','profile','wait','host','hostRace','podium'];
 function show(id){for(const s of screens)$('#'+s).hidden=s!==id;$('#game').hidden=id!=='game';if(id!=='game')closeQuiz(true);scrollTo(0,0)}
 
 /* ================= personajes ================= */
@@ -388,18 +401,22 @@ function paintLive(t){
 
 /* ================= banco de preguntas ================= */
 let BANK=null,LEVELS=[];
+const THEMES=[['ps','Presente simple'],['past','Pasado simple'],['pastc','Pasado continuo y used to'],['pp','Presente perfecto'],['fut','Futuro: will y going to'],['c0','Condicional cero'],['c1','Primer condicional'],['comp','Comparativos y superlativos'],['adj','Adjetivos -ed / -ing'],['prep','Preposiciones y -ing'],['mod','Modales: must, should, can…'],['phr','Phrasal verbs (get, take, make…)'],['voc','Significados de palabras y expresiones']];
+const THN=Object.fromEntries(THEMES);
 const TYPES={mc:'Elige',voc:'Vocabulario',order:'Ordena la oración',type:'Escríbelo',qs:'¿Quién soy?',fix:'Corrige el error'};
 const bankP=fetch('preguntas.json').then(r=>r.json()).then(d=>{
   LEVELS=d.niveles;
-  BANK=d.q.map(([nivel,tipo,p,o,r,list,x,pt,tag])=>({nivel,tipo,p,o,r,list,x,pt,tag}));
+  BANK=d.q.map(([nivel,tipo,p,o,r,list,x,pt,tag,th])=>({nivel,tipo,p,o,r,list,x,pt,tag,th}));
   initHostSelects();return BANK;
 });
 let deck=[],deckKey='';
 function pickQ(cfg){
-  const key=cfg.lv.join('-')+cfg.types.join(',');
+  const th=cfg.th&&cfg.th.length?cfg.th:THEMES.map(t=>t[0]),types=cfg.types||DEF_CFG.types;
+  const key=th.join(',')+'|'+types.join(',');
   if(key!==deckKey||!deck.length){
     deckKey=key;
-    deck=shuffle(BANK.filter(q=>q.nivel>=cfg.lv[0]&&q.nivel<=cfg.lv[1]&&cfg.types.includes(q.tipo)));
+    deck=shuffle(BANK.filter(q=>th.includes(q.th)&&types.includes(q.tipo)));
+    if(!deck.length)deck=shuffle(BANK.filter(q=>th.includes(q.th)));
     if(!deck.length)deck=shuffle(BANK.filter(q=>q.tipo==='mc'));
   }
   return deck.pop();
@@ -412,7 +429,7 @@ let role=null;          // 'player' | 'host' | 'solo'
 let fb=null,uid=null,offset=0;
 let pin=null,roomRef=null,room=null,meRef=null;
 const sNow=()=>Date.now()+offset;
-const DEF_CFG={mode:'meta',dur:180,warm:45,lv:[1,12],types:['mc','voc','order','type','qs']};
+const DEF_CFG={mode:'meta',dur:180,warm:45,th:['ps','past','pp','fut','c0','c1','phr','voc'],types:['mc','voc','order','type','qs','fix']};
 
 async function initFB(){
   if(fb)return fb;
@@ -443,7 +460,11 @@ $('#goJoin').onclick=()=>{
   if(!/^\d{6}$/.test(p)){$('#homeMsg').textContent='El PIN tiene 6 números.';return}
   afterProfile=()=>joinRoom(p);openProfile();
 };
-$('#goPractice').onclick=()=>{afterProfile=startSolo;openProfile()};
+$('#goPractice').onclick=()=>{afterProfile=openSoloCfg;openProfile()};
+async function openSoloCfg(){await bankP;setThemes('#soloTh',cfg.th);$('#soloMsg').textContent='';show('soloCfg')}
+$('#soloBack').onclick=()=>show('home');
+$('#soloGo').onclick=()=>{const th=getThemes('#soloTh');if(!th.length){$('#soloMsg').textContent='Marca al menos una temática.';return}
+  cfg={...cfg,th};store.set('vd_cfg',JSON.stringify(cfg));startSolo()};
 $('#goHost').onclick=()=>createRoom();
 $('#goBackHost').onclick=()=>resumeHost(store.get('vd_host'));
 $('#pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#goJoin').click()});
@@ -534,23 +555,33 @@ function renderPlayerCards(box,kick){
 /* ================= anfitrión ================= */
 let cfg={...DEF_CFG},hostTimer=null;
 function initHostSelects(){
-  for(const id of['#lvFrom','#lvTo']){const s=$(id);s.replaceChildren();for(const [n,name,,mcer] of LEVELS){const o=document.createElement('option');o.value=n;o.textContent=`${n}. ${name} (${mcer})`;s.append(o)}}
+  themeChecks('#thChecks');themeChecks('#soloTh');
   const tc=$('#typeChecks');tc.replaceChildren();
   for(const [k,v] of Object.entries(TYPES)){const l=document.createElement('label');l.className='check';const i=document.createElement('input');i.type='checkbox';i.value=k;i.id='ty_'+k;l.append(i,document.createTextNode(v));tc.append(l)}
   syncCfgUI();
 }
 function syncCfgUI(){
   for(const m of document.querySelectorAll('.mode'))m.setAttribute('aria-pressed',m.dataset.mode===cfg.mode);
-  $('#lvFrom').value=cfg.lv[0];$('#lvTo').value=cfg.lv[1];$('#warmSel').value=cfg.warm;$('#durSel').value=cfg.dur;
+  setThemes('#thChecks',cfg.th);$('#warmSel').value=cfg.warm;$('#durSel').value=cfg.dur;
   for(const i of document.querySelectorAll('#typeChecks input'))i.checked=cfg.types.includes(i.value);
 }
 function readCfg(){
-  let a=+$('#lvFrom').value,b=+$('#lvTo').value;if(a>b)[a,b]=[b,a];
+  const th=getThemes('#thChecks');
   const types=[...document.querySelectorAll('#typeChecks input:checked')].map(i=>i.value);
-  cfg={mode:cfg.mode,dur:+$('#durSel').value,warm:+$('#warmSel').value,lv:[a,b],types:types.length?types:['mc']};
+  cfg={mode:cfg.mode,dur:+$('#durSel').value,warm:+$('#warmSel').value,th:th.length?th:DEF_CFG.th,types:types.length?types:['mc']};
   store.set('vd_cfg',JSON.stringify(cfg));
 }
-try{const c=JSON.parse(store.get('vd_cfg'));if(c&&c.lv)cfg={...DEF_CFG,...c}}catch{}
+function themeChecks(sel){
+  const box=$(sel);box.replaceChildren();
+  for(const [k,v] of THEMES){
+    const n=BANK.filter(q=>q.th===k).length;if(!n)continue;
+    const l=document.createElement('label');l.className='check';const i=document.createElement('input');i.type='checkbox';i.value=k;
+    const em=document.createElement('em');em.textContent=' '+n;l.append(i,document.createTextNode(v),em);box.append(l)}
+}
+const setThemes=(sel,th)=>{for(const i of document.querySelectorAll(sel+' input'))i.checked=(th||[]).includes(i.value)};
+const getThemes=sel=>[...document.querySelectorAll(sel+' input:checked')].map(i=>i.value);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-all],[data-none]');if(!b)return;const id=b.dataset.all||b.dataset.none;for(const i of document.querySelectorAll('#'+id+' input'))i.checked=!!b.dataset.all});
+try{const c=JSON.parse(store.get('vd_cfg'));if(c){delete c.lv;cfg={...DEF_CFG,...c}}}catch{}
 $('#modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;cfg.mode=b.dataset.mode;syncCfgUI()};
 
 async function createRoom(){
@@ -571,7 +602,7 @@ async function resumeHost(p){
     const r=(await fb.ref('rooms/'+p).get()).val();
     if(!r||r.host!==uid){store.del('vd_host');$('#goBackHost').hidden=true;$('#homeMsg').textContent='Esa sala ya no existe.';return}
     pin=p;role='host';roomRef=fb.ref('rooms/'+pin);$('#homeMsg').textContent='';
-    if(r.cfg&&r.cfg.lv)cfg={...DEF_CFG,...r.cfg};syncCfgUI();
+    if(r.cfg)cfg={...DEF_CFG,...r.cfg};syncCfgUI();
     const url=location.origin+location.pathname+'?pin='+pin;
     $('#hostPin').textContent=pin;$('#joinUrl').textContent=location.host+location.pathname.replace(/index\.html$/,'');
     $('#qr').replaceChildren();if(window.QRCode)new QRCode($('#qr'),{text:url,width:300,height:300,colorDark:INK});
@@ -647,7 +678,7 @@ function drawHost(t){
 /* ================= práctica ================= */
 async function startSolo(){
   await bankP;role='solo';pin=null;
-  const c={...DEF_CFG,...(JSON.parse(store.get('vd_cfg')||'null')||{})};
+  const c={...DEF_CFG,...cfg};
   room={state:'play',round:1,seed:Math.random()*2**31|0,t0:sNow(),cfg:{...c,warm:30},players:{}};
   myRound=-1;startRound(room);
 }
@@ -718,7 +749,7 @@ const quizOpen=()=>!$('#quizBox').hidden;
 function inQuiz(v){if(meRef&&role==='player')meRef.update({q:v}).catch(()=>{})}
 function nextQ(){
   qLock=false;curQ=pickQ(room.cfg);
-  $('#qTag').textContent=TYPES[curQ.tipo]+' · Nivel '+curQ.nivel+({rescue:' · 🛟 salvavidas',bonus:' · 🎁 caja sorpresa',surprise:' · 🎯 sorpresa'}[qMode]||' · vale '+gainOf(curQ)+' ⚡');
+  $('#qTag').textContent=TYPES[curQ.tipo]+' · '+(THN[curQ.th]||'Nivel '+curQ.nivel)+({rescue:' · 🛟 salvavidas',bonus:' · 🎁 caja sorpresa',surprise:' · 🎯 sorpresa'}[qMode]||' · vale '+gainOf(curQ)+' ⚡');
   $('#qText').innerHTML=rich(curQ.p);
   $('#qSent').hidden=!curQ.o;$('#qSent').innerHTML=rich(curQ.o);
   $('#qFb').textContent='';$('#qExpl').hidden=true;$('#qNext').hidden=true;$('#qNext').textContent='Siguiente →';
@@ -857,8 +888,8 @@ function genLevel(seed,L){
   const bird=(x0,n,y)=>en.push({x0:x0*TS,y,range:Math.max(2,n)*TS,sp:.7+R()*.5,ph:R()*6.28,kind:2,dead:0});
   flat(12);
   while(c<L-22){
-    const d=Math.min(1,c/200),r=R();
-    if(c-lastClimb>26&&g-10>=10&&R()<.55){                     // torre: escalar en zigzag
+    const d=Math.min(1,.3+c/150),r=R();
+    if(c-lastClimb>22&&g-10>=10&&R()<.55){                     // torre: escalar en zigzag
       lastClimb=c;
       const W=8,top=g-ri(8,Math.min(13,g-10)),x0=c;
       flat(W);
@@ -881,17 +912,19 @@ function genLevel(seed,L){
     else if(g<BASE-3&&r<.1){const n=ri(2,3);for(let k=0;k<n;k++){flat(2);g=Math.min(BASE,g+2)}flat(2)}   // escalera de bajada
     else if(g>12&&r<.17){const n=ri(2,4);for(let k=0;k<n;k++){flat(2);g--}flat(2)}                       // escalones de subida
     else if(r<.22){lava(2+(R()<.3+d*.5?1:0)+(d>.6&&R()<.3?1:0));flat(3)}                                 // pozo de lava (2-4)
-    else if(r<.3){const n=3+(R()<.4+d*.4?1:0)+(d>.5&&R()<.4?1:0),x0=c;hole(n);if(R()<.3+d*.4)bird(x0-2,n+1,g*TS-96);flat(3)} // vacío (3-5), a veces con pajarito
+    else if(r<.3){const n=3+(R()<.4+d*.4?1:0)+(d>.5&&R()<.4?1:0),x0=c;hole(n);if(R()<.45+d*.4)bird(x0-2,n+1,g*TS-96);flat(3)} // vacío (3-5), a veces con pajarito
     else if(r<.36){const h=1+(R()*3|0);for(let k=0;k<2;k++){ground(c+k);for(let y=1;y<=h;y++)set(c+k,g-y,2)}c+=2;flat(3)} // columna
     else if(r<.46){const n=2+(d>.4&&R()<.5?1:0);flat(2);for(let k=0;k<n;k++){ground(c);set(c,g-1,4);c++}flat(3)}       // cristales
     else if(r<.58){const n=7+(R()*3|0),x0=c;flat(n);
       if(R()<.4)bird(x0+1,n-3,g*TS-(R()<.5?26:92));                                                     // pajarito bajo (sáltalo) o alto (no saltes)
-      else en.push({x0:(x0+1)*TS,y:g*TS,range:(n-3)*TS,sp:.7+R()*.5+d*.7,ph:R()*6.28,kind:R()<.5?0:1,dead:0});flat(1)} // bicho
+      else{en.push({x0:(x0+1)*TS,y:g*TS,range:(n-3)*TS,sp:.7+R()*.5+d*.7,ph:R()*6.28,kind:R()<.5?0:1,dead:0});if(R()<d*.45)bird(x0+2,n-4,g*TS-92)}flat(1)} // bicho (y a veces pajarito alto)
     else if(r<.68){const n=5+(R()*3|0);ground(c);c++;mp.push({x0:c*TS,y:g*TS,w:3*TS,range:(n-3)*TS,sp:.6+R()*.4+d*.3,ph:R()*6.28});if(R()<.5)lava(n);else hole(n);flat(3)} // plataforma sobre lava o vacío
     else if(r<.76){flat(1);ground(c);set(c,g-1,5);c++;for(let k=0;k<3;k++){ground(c);for(let y=1;y<=5;y++)set(c,g-y,2);c++}flat(3)} // resorte + muro
     else if(r<.86&&d>.2){const n=5+(R()*2|0);flat(1);for(let k=0;k<n;k++){ground(c+k);set(c+k,g-1,4);set(c+k,g-3,3)}c+=n;flat(3)} // tablas sobre cristales
-    else if(d>.1&&R()<.45){flat(2);const n=ri(2,3);for(let k=0;k<n;k++){ground(c);set(c,g-1,7);c++;hole(ri(2,3))}flat(3)} // trampolines sobre el vacío
-    else flat(3+(R()*4|0));
+    else if(r<.91){flat(2);const n=ri(2,3);for(let k=0;k<n;k++){ground(c);set(c,g-1,7);c++;hole(k<n-1?ri(2,3):2)}flat(3)} // trampolines sobre el vacío (el último hueco, de 2)
+    else if(r<.96){flat(1);const n=ri(3,4)+(d>.7?1:0);for(let k=0;k<n;k++){hole(2+(R()<d*.5?1:0));g=Math.max(12,Math.min(BASE,g+ri(-2,1)));flat(2)}flat(2)} // pilares sobre el vacío
+    else if(d>.4){lava(2);flat(2);const x0=c;flat(6);en.push({x0:x0*TS,y:g*TS,range:4*TS,sp:1+R()*.6,ph:R()*6.28,kind:1,dead:0});flat(1)} // lava y bicho seguidos
+    else flat(2+(R()*2|0));
   }
   while(c<L)ground(c++);
   // cajas sorpresa flotando sobre suelo plano y despejado (hay que saltar para tocarlas)
