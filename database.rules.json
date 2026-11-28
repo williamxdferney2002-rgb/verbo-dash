@@ -11,6 +11,20 @@
           }
         }
       }
+    },
+    "names": {
+      "$n": {
+        ".read": "auth != null",
+        ".write": "auth != null && !data.exists()",
+        ".validate": "$n.length === 32 && newData.val() === true"
+      }
+    },
+    "users": {
+      "$k": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "$k.length === 64 && newData.hasChildren(['n', 't'])"
+      }
     }
   }
 }
