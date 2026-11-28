@@ -179,7 +179,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
     <div class="card">
       <div class="qtop"><h2>📚 Jugar y aprender</h2><span class="small" style="font-weight:800" id="acctBar"></span></div>
       <div class="menu">
-        <button class="btn y" id="goLevels">🪜 Niveles<small>used to · be used to · get used to</small></button>
+        <button class="btn y" id="goLevels">🪜 Niveles<small>de A1.1 a B2.1, todos los temas</small></button>
         <button class="btn" id="goPractice">🎯 Por temáticas<small>elige qué gramática</small></button>
         <button class="btn g" id="goReview">❌ Mis errores<small id="revCount">aún no tienes</small></button>
         <button class="btn w" id="goListen">🎧 Listening<small>escucha y escribe</small></button>
@@ -214,7 +214,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 
   <!-- NIVELES -->
   <section id="levels" class="card" hidden>
-    <h2>🪜 Niveles: used to · be used to · get used to</h2>
+    <h2>🪜 Niveles: de A1.1 a B2.1</h2>
     <p class="muted" style="margin:0">Llega a la meta para desbloquear el siguiente nivel. Las estrellas salen de tus aciertos: ⭐⭐⭐ con 90 % o más, ⭐⭐ con 70 %.</p>
     <div class="lvgrid" id="lvGrid"></div>
     <button class="btn w" id="lvBack">Volver</button>
@@ -501,26 +501,29 @@ const bankP=fetch('preguntas.json').then(r=>r.json()).then(d=>{
 let deck=[],deckKey='';
 function specialPool(cfg){
   if(cfg.rev){const a=BANK.filter(q=>prog.wr[q.id]);return a.length?a:null}
-  if(cfg.ulv){const a=BANK.filter(q=>q.th==='used'&&q.lv===cfg.ulv);if(!a.length)return null;
-    return a.concat(a,shuffle(BANK.filter(q=>q.th==='used'&&q.lv<cfg.ulv)).slice(0,6))} // el nivel dos veces + un repaso de los anteriores
+  if(cfg.ulv){const a=BANK.filter(q=>q.lv===cfg.ulv);return a.length?a:null}
   return null;
 }
-function pickQ(cfg){
-  const sp=specialPool(cfg);
-  if(sp){
-    const key='sp'+(cfg.ulv||'r');if(key!==deckKey||!deck.length){deckKey=key;deck=shuffle(sp)}
-    let q;while((q=deck.pop())&&cfg.rev&&!prog.wr[q.id]);   // en repaso se salta lo que ya corregiste
-    if(q)return q;deckKey='';return pickQ(cfg);
-  }
+const seenQ=new Set();   // preguntas ya salidas en esta partida
+function normPool(cfg){
   const th=cfg.th&&cfg.th.length?cfg.th:THEMES.map(t=>t[0]),types=cfg.types||DEF_CFG.types;
-  const key=th.join(',')+'|'+types.join(',');
+  let a=BANK.filter(q=>th.includes(q.th)&&types.includes(q.tipo));
+  if(!a.length)a=BANK.filter(q=>th.includes(q.th));
+  return a.length?a:BANK.filter(q=>q.tipo==='mc');
+}
+function pickQ(cfg){
+  const sp=specialPool(cfg),pool=sp||normPool(cfg);
+  const key=(sp?'sp'+(cfg.ulv||'r'):'n')+(cfg.th||[]).join()+'|'+(cfg.types||[]).join();
   if(key!==deckKey||!deck.length){
-    deckKey=key;
-    deck=shuffle(BANK.filter(q=>th.includes(q.th)&&types.includes(q.tipo)));
-    if(!deck.length)deck=shuffle(BANK.filter(q=>th.includes(q.th)));
-    if(!deck.length)deck=shuffle(BANK.filter(q=>q.tipo==='mc'));
+    deckKey=key;deck=shuffle(pool.filter(q=>!seenQ.has(q.id)));
+    if(!deck.length){
+      if(sp&&cfg.rev)return pickQ({...cfg,rev:false});   // ya salieron todos tus errores: sigue con preguntas nuevas
+      seenQ.clear();deck=shuffle(pool);                  // ponytail: solo se repite si se agotó todo el grupo
+    }
   }
-  return deck.pop();
+  let q;while((q=deck.pop())&&sp&&cfg.rev&&!prog.wr[q.id]);   // en repaso se salta lo que ya corregiste
+  if(!q){deckKey='';return pickQ(cfg)}
+  seenQ.add(q.id);return q;
 }
 const norm=s=>String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/[“”]/g,'"').replace(/[.,!?¿¡;:"…]/g,'').replace(/\s+/g,' ').trim();
 
@@ -849,7 +852,7 @@ function soloEnd(){
   const c=room.cfg,acc=answered?correct/answered:0;let t='';
   if(c.ulv){
     if(finishMs!=null){
-      const st=acc>=.9?3:acc>=.7?2:1,k='l'+c.ulv;prog.lv[k]={s:Math.max((prog.lv[k]||{}).s||0,st)};saveProg();
+      const st=acc>=.9?3:acc>=.7?2:1,k='m'+c.ulv;prog.lv[k]={s:Math.max((prog.lv[k]||{}).s||0,st)};saveProg();
       t=`✅ Nivel ${c.ulv} superado ${'⭐'.repeat(st)}`+(c.ulv<10?` · se abrió el nivel ${c.ulv+1}`:' · ¡Completaste los 10 niveles! 🎉');
       if(c.ulv<10)nextLv=c.ulv+1;
     }else t=`Nivel ${c.ulv}: no llegaste a la meta. ¡Inténtalo otra vez!`;
@@ -891,15 +894,17 @@ function speak(t,rate=.95){
 }
 
 /* menú de juego en solitario */
-const ULV=['Used to: hábitos del pasado',"Didn't use to y preguntas",'Used to vs. pasado simple','Be used to + sustantivo','Be used to + -ing','Get used to','Los tres juntos','Negativas y preguntas','Trampas: would, use to…','Maestría'];
+const ULV=['A1.1','A1.2','A1.3','A2.1','A2.2','A2.3','B1.1','B1.2','B1.3','B2.1'];
 async function openLevels(){
   await bankP;const g=$('#lvGrid');g.replaceChildren();
   for(let n=1;n<=10;n++){
-    const st=prog.lv['l'+n],open=n===1||prog.lv['l'+(n-1)],cnt=BANK.filter(q=>q.th==='used'&&q.lv===n).length;
+    const qs=BANK.filter(q=>q.lv===n),st=prog.lv['m'+n],open=n===1||prog.lv['m'+(n-1)],cnt=qs.length;
+    const tc={};for(const q of qs)tc[q.th]=(tc[q.th]||0)+1;
+    const top=Object.keys(tc).filter(k=>k!=='voc').sort((a,b)=>tc[b]-tc[a]).slice(0,2).map(k=>THN[k].split(/[:(]/)[0].trim());
     const b=document.createElement('button');b.className='lvbtn'+(st?' done':'');b.disabled=!open||!cnt;
     const h=document.createElement('b');h.textContent=(open?'':'🔒 ')+'Nivel '+n;
-    const d=document.createElement('span');d.textContent=ULV[n-1];
-    const e=document.createElement('span');e.className='small';e.textContent=st?'⭐'.repeat(st.s)+'☆'.repeat(3-st.s):cnt+' tarjetas';
+    const d=document.createElement('span');d.textContent=ULV[n-1]+' · '+top.join(', ')+' y vocabulario';
+    const e=document.createElement('span');e.className='small';e.textContent=st?'⭐'.repeat(st.s)+'☆'.repeat(3-st.s):cnt+' preguntas';
     b.append(h,d,e);b.onclick=()=>{afterProfile=()=>startSolo({ulv:n});openProfile()};g.append(b);
   }
   show('levels');
@@ -918,7 +923,7 @@ async function openStats(){
   let a=0,ok=0;for(const x of Object.values(prog.st)){a+=x.a;ok+=x.ok}
   const ws=Object.entries(prog.words).sort((x,y)=>y[1].t-x[1].t),wr=wrongCount();
   const k=$('#stKpi');k.replaceChildren();
-  for(const [l,v] of [['Preguntas respondidas',a],['Aciertos',a?Math.round(ok/a*100)+' %':'—'],['Niveles used to',Object.keys(prog.lv).length+' / 10'],['Errores por corregir',wr],['Listening perfectas',prog.ls.ok+' / '+prog.ls.n],['Palabras marcadas',ws.length]]){
+  for(const [l,v] of [['Preguntas respondidas',a],['Aciertos',a?Math.round(ok/a*100)+' %':'—'],['Niveles',Object.keys(prog.lv).filter(k=>k[0]==='m').length+' / 10'],['Errores por corregir',wr],['Listening perfectas',prog.ls.ok+' / '+prog.ls.n],['Palabras marcadas',ws.length]]){
     const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.textContent=v;d.append(b,l);k.append(d)}
   $('#stReview').hidden=!wr;
   const th=$('#stTh');th.replaceChildren();
@@ -1221,17 +1226,17 @@ function genLevel(seed,L){
     const d=Math.min(1,.3+c/150),r=R();
     if(c-lastClimb>22&&g-10>=10&&R()<.55){                     // torre: escalar en zigzag
       lastClimb=c;
-      const W=8,top=g-ri(8,Math.min(13,g-10)),x0=c;
+      const W=10,top=g-ri(11,Math.min(16,g-10)),x0=c;
       flat(W);
       let row=g,left=true,first=true;
       while(row-top>3){
-        if(!first&&row-top>6&&R()<.3){                          // plataforma que va de lado a lado
+        if(!first&&row-top>6&&R()<.45){                          // plataforma que va de lado a lado
           mp.push({x0:x0*TS,y:(row-2)*TS,w:3*TS,range:(W-3)*TS,sp:.6+R()*.3+d*.3,ph:R()*6.28});
           row-=4;
           const l=left?x0+ri(0,1):x0+W-3-ri(0,1);for(let q=0;q<3;q++)set(l+q,row,3);
         }else{
-          row-=R()<.35+d*.3?3:2;
-          const w=ri(2,3)+(d<.4?1:0),l=left?x0+ri(0,1):x0+W-w-ri(0,1);
+          row-=R()<.55+d*.3?3:2;
+          const w=2+(d<.4&&R()<.5?1:0),l=left?x0+ri(0,1):x0+W-w-ri(0,1);
           for(let q=0;q<w;q++)set(l+q,row,3);
         }
         left=!left;first=false;
@@ -1283,7 +1288,7 @@ let jumpQueued=false;
 function startRound(r){
   myRound=r.round;mode=r.cfg.mode;T=times(r);
   level=genLevel(r.seed,levelLen(mode));
-  energy=0;correct=0;answered=0;finishMs=null;outFlag=false;freezeUntil=0;camY=null;rescuing=null;spdUntil=0;iceUntil=0;takenBoxes.clear();seenZ.clear();for(const p of roomPlayers())if(p.z)seenZ.set(p.id,p.z.id);
+  energy=0;correct=0;answered=0;seenQ.clear();deckKey='';finishMs=null;outFlag=false;freezeUntil=0;camY=null;rescuing=null;spdUntil=0;iceUntil=0;takenBoxes.clear();seenZ.clear();for(const p of roomPlayers())if(p.z)seenZ.set(p.id,p.z.id);
   const sy=BASE*TS-P.h;
   Object.assign(P,{x:64,y:sy,vx:0,vy:0,safeX:64,safeY:sy,face:1,kx:0,plat:null,dj:false});ghosts.clear();fx.length=0;overt.clear();springHit.clear();invUntil=0;$('#toast').hidden=true;
   if(meRef)meRef.update({x:64,y:sy,e:0,ok:0,f:null,out:false,r:myRound,q:false,ic:0,z:null}).catch(()=>{});
