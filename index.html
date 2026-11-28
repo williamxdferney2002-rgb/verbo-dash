@@ -1211,7 +1211,9 @@ let level=null;
    voids: huecos sin fondo; caer ahí abre la pregunta salvavidas
    en: bichos que patrullan · mp: plataformas que van de lado a lado.
    Todo sale de la semilla y del reloj del servidor: todos ven la misma pista y los bichos en el mismo lugar. */
+const PISTAS=[{n:'🌋 Volcán',tint:null},{n:'🧊 Glaciar',tint:'#3fb8ff'},{n:'🌴 Selva',tint:'#3ddc6a'},{n:'☁️ Cielo',tint:'#9a7bff'}];
 function genLevel(seed,L){
+  const kind=(seed>>>0)%PISTAS.length,noLava=kind===1||kind===3;   // glaciar y cielo: vacíos en vez de lava
   const R=mulberry32(seed),s=new Uint8Array(L*ROWS),surf=new Int16Array(L).fill(-1),en=[],mp=[],voids=[];
   const ri=(lo,hi)=>lo+(R()*(hi-lo+1)|0);
   const set=(c,r,v)=>{if(c>=0&&c<L&&r>=0&&r<ROWS)s[c*ROWS+r]=v};
@@ -1224,19 +1226,19 @@ function genLevel(seed,L){
   flat(12);
   while(c<L-22){
     const d=Math.min(1,.3+c/150),r=R();
-    if(c-lastClimb>22&&g-10>=10&&R()<.55){                     // torre: escalar en zigzag
+    if(c-lastClimb>(kind===1?16:22)&&g-10>=10&&R()<(kind===1?.8:.55)){   // el glaciar tiene más montañas                     // torre: escalar en zigzag
       lastClimb=c;
-      const W=10,top=g-ri(11,Math.min(16,g-10)),x0=c;
+      const W=9,top=g-ri(9,Math.min(14,g-10)),x0=c;
       flat(W);
       let row=g,left=true,first=true;
       while(row-top>3){
-        if(!first&&row-top>6&&R()<.45){                          // plataforma que va de lado a lado
+        if(!first&&row-top>6&&R()<.35){                          // plataforma que va de lado a lado
           mp.push({x0:x0*TS,y:(row-2)*TS,w:3*TS,range:(W-3)*TS,sp:.6+R()*.3+d*.3,ph:R()*6.28});
           row-=4;
           const l=left?x0+ri(0,1):x0+W-3-ri(0,1);for(let q=0;q<3;q++)set(l+q,row,3);
         }else{
-          row-=R()<.55+d*.3?3:2;
-          const w=2+(d<.4&&R()<.5?1:0),l=left?x0+ri(0,1):x0+W-w-ri(0,1);
+          row-=R()<.4+d*.25?3:2;
+          const w=2+(R()<.65-d*.3?1:0),l=left?x0+ri(0,1):x0+W-w-ri(0,1);
           for(let q=0;q<w;q++)set(l+q,row,3);
         }
         left=!left;first=false;
@@ -1244,21 +1246,23 @@ function genLevel(seed,L){
       for(let q=W-3;q<W;q++)set(x0+q,top,3);                    // última cornisa pegada al acantilado
       g=top;flat(4);
     }
+    else if(kind===3&&R()<.14){flat(2);const n=ri(2,4);for(let k=0;k<n;k++){ground(c);set(c,g-1,7);c++;hole(k<n-1?ri(2,3):2)}flat(3)} // cielo: trampolines
     else if(g<BASE-3&&r<.1){const n=ri(2,3);for(let k=0;k<n;k++){flat(2);g=Math.min(BASE,g+2)}flat(2)}   // escalera de bajada
     else if(g>12&&r<.17){const n=ri(2,4);for(let k=0;k<n;k++){flat(2);g--}flat(2)}                       // escalones de subida
+    else if(r<.22&&noLava){hole(3+(R()<.3+d*.4?1:0));flat(3)}
     else if(r<.22){lava(2+(R()<.3+d*.5?1:0)+(d>.6&&R()<.3?1:0));flat(3)}                                 // pozo de lava (2-4)
-    else if(r<.3){const n=3+(R()<.4+d*.4?1:0)+(d>.5&&R()<.4?1:0),x0=c;hole(n);if(R()<.45+d*.4)bird(x0-2,n+1,g*TS-96);flat(3)} // vacío (3-5), a veces con pajarito
+    else if(r<.3){const n=3+(R()<.4+d*.4?1:0)+(d>.5&&R()<.4?1:0),x0=c;hole(n);if(R()<.45+d*.4+(kind===2?.3:0))bird(x0-2,n+1,g*TS-96);flat(3)} // vacío (3-5), a veces con pajarito
     else if(r<.36){const h=1+(R()*3|0);for(let k=0;k<2;k++){ground(c+k);for(let y=1;y<=h;y++)set(c+k,g-y,2)}c+=2;flat(3)} // columna
     else if(r<.46){const n=2+(d>.4&&R()<.5?1:0);flat(2);for(let k=0;k<n;k++){ground(c);set(c,g-1,4);c++}flat(3)}       // cristales
     else if(r<.58){const n=7+(R()*3|0),x0=c;flat(n);
       if(R()<.4)bird(x0+1,n-3,g*TS-(R()<.5?26:92));                                                     // pajarito bajo (sáltalo) o alto (no saltes)
-      else{en.push({x0:(x0+1)*TS,y:g*TS,range:(n-3)*TS,sp:.7+R()*.5+d*.7,ph:R()*6.28,kind:R()<.5?0:1,dead:0});if(R()<d*.45)bird(x0+2,n-4,g*TS-92)}flat(1)} // bicho (y a veces pajarito alto)
-    else if(r<.68){const n=5+(R()*3|0);ground(c);c++;mp.push({x0:c*TS,y:g*TS,w:3*TS,range:(n-3)*TS,sp:.6+R()*.4+d*.3,ph:R()*6.28});if(R()<.5)lava(n);else hole(n);flat(3)} // plataforma sobre lava o vacío
+      else{en.push({x0:(x0+1)*TS,y:g*TS,range:(n-3)*TS,sp:.7+R()*.5+d*.7,ph:R()*6.28,kind:R()<.5?0:1,dead:0});if(R()<d*.45+(kind===2?.4:0))bird(x0+2,n-4,g*TS-92)}flat(1)} // bicho (y a veces pajarito alto)
+    else if(r<.68){const n=5+(R()*3|0);ground(c);c++;mp.push({x0:c*TS,y:g*TS,w:3*TS,range:(n-3)*TS,sp:.6+R()*.4+d*.3,ph:R()*6.28});if(R()<.5&&!noLava)lava(n);else hole(n);flat(3)} // plataforma sobre lava o vacío
     else if(r<.76){flat(1);ground(c);set(c,g-1,5);c++;for(let k=0;k<3;k++){ground(c);for(let y=1;y<=5;y++)set(c,g-y,2);c++}flat(3)} // resorte + muro
     else if(r<.86&&d>.2){const n=5+(R()*2|0);flat(1);for(let k=0;k<n;k++){ground(c+k);set(c+k,g-1,4);set(c+k,g-3,3)}c+=n;flat(3)} // tablas sobre cristales
     else if(r<.91){flat(2);const n=ri(2,3);for(let k=0;k<n;k++){ground(c);set(c,g-1,7);c++;hole(k<n-1?ri(2,3):2)}flat(3)} // trampolines sobre el vacío (el último hueco, de 2)
     else if(r<.96){flat(1);const n=ri(3,4)+(d>.7?1:0);for(let k=0;k<n;k++){hole(2+(R()<d*.5?1:0));g=Math.max(12,Math.min(BASE,g+ri(-2,1)));flat(2)}flat(2)} // pilares sobre el vacío
-    else if(d>.4){lava(2);flat(2);const x0=c;flat(6);en.push({x0:x0*TS,y:g*TS,range:4*TS,sp:1+R()*.6,ph:R()*6.28,kind:1,dead:0});flat(1)} // lava y bicho seguidos
+    else if(d>.4){if(noLava)hole(2);else lava(2);flat(2);const x0=c;flat(6);en.push({x0:x0*TS,y:g*TS,range:4*TS,sp:1+R()*.6,ph:R()*6.28,kind:1,dead:0});flat(1)} // lava y bicho seguidos
     else flat(2+(R()*2|0));
   }
   while(c<L)ground(c++);
@@ -1270,7 +1274,7 @@ function genLevel(seed,L){
     if(!free)continue;boxes.push({x:x*TS+4,y:(g0-3)*TS+4});x+=ri(14,22);
   }
   const deco=[];for(let i=0;i<L;i+=2)if(R()<.45)deco.push([i,R()]);
-  return{L,s,surf,flag:L-8,en,mp,voids,boxes,deco,h:R()*100};
+  return{L,s,surf,flag:L-8,en,mp,voids,boxes,deco,h:R()*100,kind};
 }
 function tileAt(px,py){const c=Math.floor(px/TS),r=Math.floor(py/TS);if(c<0||c>=level.L)return 2;if(r<0||r>=ROWS)return 0;return level.s[c*ROWS+r]}
 const isSolid=t=>t===1||t===2||t===5||t===7;
@@ -1622,6 +1626,7 @@ function render(t){
     ctx.fillStyle='#0e0a10';rr(ctx,x,m.y,m.w,16,8);ctx.fill();
     ctx.fillStyle='#5a4560';rr(ctx,x+2,m.y+2,m.w-4,12,6);ctx.fill();
     ctx.fillStyle='#ffb347';for(let k=1;k<6;k++){ell(ctx,x+k*m.w/6,m.y+8,1.8,1.8);ctx.fill()}}
+  const tint=PISTAS[level.kind||0].tint;if(tint){ctx.globalCompositeOperation='hue';ctx.fillStyle=tint;ctx.fillRect(camX,camY,VW,VH);ctx.globalCompositeOperation='source-over'}
   // cajas sorpresa
   level.boxes.forEach((b,i)=>{if(b.x<camX-30||b.x>camX+VW)return;const taken=takenBoxes.has(i),yy=b.y+(taken?0:Math.sin(now/300+i)*3);
     if(taken){ctx.strokeStyle='#ffd23f55';ctx.lineWidth=2;rr(ctx,b.x,yy,24,24,5);ctx.stroke();return}
@@ -1632,6 +1637,8 @@ function render(t){
   ctx.font='900 11px Nunito, system-ui, sans-serif';ctx.textAlign='center';
   for(let m=Math.ceil(c0/25)*25;m<=c1;m+=25){const g=level.surf[m];if(!m||g<0||level.s[m*ROWS+g-1])continue;const x=m*TS+16,y=g*TS;
     ctx.fillStyle='#3a2a30';ctx.fillRect(x-2,y-30,4,30);ctx.fillStyle='#24161f';rr(ctx,x-19,y-48,38,19,6);ctx.fill();ctx.strokeStyle='#ff8a3d';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#ffd9c2';ctx.fillText(m+' m',x,y-34)}
+  if(c0<8){const g=level.surf[5],x=5*TS+16,y=g*TS;ctx.font='900 13px Nunito, system-ui, sans-serif';const w=ctx.measureText(PISTAS[level.kind||0].n).width+18;
+    ctx.fillStyle='#3a2a30';ctx.fillRect(x-2,y-34,4,34);ctx.fillStyle='#24161f';rr(ctx,x-w/2,y-58,w,24,7);ctx.fill();ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(PISTAS[level.kind||0].n,x,y-41)}
   // bichos
   for(const e of level.en){const x=enX(e,tt);if(x>camX-40&&x<camX+VW+40)drawEnemy(e,x,enY(e,tt),tt,now)}
   // meta: arco a cuadros
