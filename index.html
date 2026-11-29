@@ -468,9 +468,10 @@ function drawAvatar(g,i,cx,by,s,face=1,t=0,run=false){
   if(k==='dragon'){for(const d of[-1,1])fillS(g,'#ffd23f',lw,()=>tri(g,[cx+d*w*.3,top+h*.14],[cx+d*w*.38,top-h*.26],[cx+d*w*.14,top+h*.06]));for(const j of[-1,0,1])fillS(g,'#ff8a3d',lw*.8,()=>tri(g,[cx-face*w*(.3+j*.1)-w*.06,top+h*.06],[cx-face*w*(.3+j*.1),top-h*.12],[cx-face*w*(.3+j*.1)+w*.06,top+h*.06]))}
   if(k==='owl')for(const d of[-1,1])fillS(g,A.c,lw,()=>tri(g,[cx+d*w*.44,top+h*.3],[cx+d*w*.4,top-h*.16],[cx+d*w*.12,top+h*.08]));
   if(k==='chick')for(const d of[-1,0,1])fillS(g,A.d,lw*.8,()=>ell(g,cx+d*w*.08,top-h*.04,w*.05,h*.13,d*.5));
-  if(kind==='appa')for(const d of[-1,1]){g.beginPath();g.moveTo(cx+d*w*.28,top+h*.14);g.quadraticCurveTo(cx+d*w*.66,top-h*.02,cx+d*w*.5,top-h*.4);g.lineWidth=w*.13;g.strokeStyle=INK;g.stroke();g.lineWidth=w*.08;g.strokeStyle='#767b86';g.stroke()}
+  const cap=hat&&hat!==10;   // con sombrero (no gafas): cuernos de Appa hacia los lados y sin antenas, para que no atraviesen el accesorio
+  if(kind==='appa')for(const d of[-1,1]){g.beginPath();if(cap){g.moveTo(cx+d*w*.36,top+h*.3);g.quadraticCurveTo(cx+d*w*.68,top+h*.32,cx+d*w*.74,top+h*.08)}else{g.moveTo(cx+d*w*.28,top+h*.14);g.quadraticCurveTo(cx+d*w*.66,top-h*.02,cx+d*w*.5,top-h*.4)}g.lineWidth=w*.13;g.strokeStyle=INK;g.stroke();g.lineWidth=w*.08;g.strokeStyle='#767b86';g.stroke()}
   if(kind==='momo')for(const d of[-1,1]){fillS(g,A.c,lw,()=>ell(g,cx+d*w*.52,top-h*.06,w*.27,h*.44,d*.55));fillS(g,'#b9805c',0,()=>ell(g,cx+d*w*.52,top-h*.03,w*.16,h*.32,d*.55));fillS(g,'#8a5a3e',0,()=>ell(g,cx+d*w*.53,top-h*.06,w*.16,h*.07,d*.55))}
-  if(kind==='ant'||kind==='mantis')for(const d of[-1,1]){g.beginPath();g.moveTo(cx+d*w*.12,top+h*.06);g.quadraticCurveTo(cx+d*w*.2,top-h*.4,cx+d*w*.38,top-h*.42);g.lineWidth=lw*1.1;g.strokeStyle=INK;g.stroke();if(kind==='ant')fillS(g,A.c,lw,()=>ell(g,cx+d*w*.39,top-h*.42,w*.07,w*.07))}
+  if(!cap&&(kind==='ant'||kind==='mantis'))for(const d of[-1,1]){g.beginPath();g.moveTo(cx+d*w*.12,top+h*.06);g.quadraticCurveTo(cx+d*w*.2,top-h*.4,cx+d*w*.38,top-h*.42);g.lineWidth=lw*1.1;g.strokeStyle=INK;g.stroke();if(kind==='ant')fillS(g,A.c,lw,()=>ell(g,cx+d*w*.39,top-h*.42,w*.07,w*.07))}
   fillS(g,A.c,lw,()=>rr(g,x,top,w,h,w*.46));
   if(k==='frog')for(const d of[-1,1])fillS(g,A.c,0,()=>ell(g,cx+d*w*.24,top+h*.14,w*.17,w*.14));
   if(k==='dog')for(const d of[-1,1])fillS(g,A.d,lw,()=>ell(g,cx+d*w*.46,top+h*.38,w*.14,h*.3,d*-.35));
