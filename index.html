@@ -942,10 +942,13 @@ function kzPlayers(){return Object.entries((room&&room.players)||{}).filter(([,v
 function kzRank(){const sc=room.sc||{};return Object.entries(room.players||{}).filter(([,v])=>v&&typeof v==='object').map(([id,v])=>{const x=sc[id]||{};
   return{id,me:id===uid,n:clean(v.n),a:num(v.a),s:num(x.s),k:num(x.k),ok:num(x.ok),on:v.on!==false}}).filter(p=>p.on||p.s).sort((a,b)=>b.s-a.s)}
 async function startQuiz(){
-  const pool=kzPool(cfg);
-  if(pool.length<cfg.qn){$('#hostMsg').textContent=`Con esa selección solo hay ${pool.length} preguntas de opción múltiple. Marca más temáticas o elige otro nivel.`;return}
+  const all=kzPool(cfg);
+  if(all.length<cfg.qn){$('#hostMsg').textContent=`Con esa selección solo hay ${all.length} preguntas de opción múltiple. Marca más temáticas o elige otro nivel.`;return}
+  // las que ya salieron en esta sala no vuelven; si ya no alcanzan, se empieza de nuevo
+  let used=new Set(Array.isArray(room.used)?room.used:[]),pool=all.filter(q=>!used.has(q.id));
+  if(pool.length<cfg.qn){used=new Set();pool=all}
   const ids=shuffle(pool).slice(0,cfg.qn).map(q=>q.id);
-  await roomRef.update({state:'quiz',round:num(room.round)+1,cfg,sc:null,qz:{ids,seed:Math.random()*2**31|0,i:0,t0:sNow()+4000,rev:false,end:false}});
+  await roomRef.update({state:'quiz',round:num(room.round)+1,cfg,sc:null,used:[...used,...ids],qz:{ids,seed:Math.random()*2**31|0,i:0,t0:sNow()+4000,rev:false,end:false}});
 }
 function kzHostTick(){
   const z=room.qz;if(!z||z.rev||z.end)return;
