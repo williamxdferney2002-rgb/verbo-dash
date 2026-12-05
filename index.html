@@ -119,6 +119,10 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 .opt:nth-child(1){background:#ff5d8f}.opt:nth-child(2){background:#3d8bff}.opt:nth-child(3){background:#f5a524}.opt:nth-child(4){background:#22a45d}
 .opt kbd{font-family:var(--body);font-size:.75rem;background:#ffffff40;border-radius:6px;padding:2px 7px;flex:none}
 .opt.dim{opacity:.35}
+.kzbar{height:10px;border-radius:9px;background:#eee8ff;overflow:hidden}.kzbar i{display:block;height:100%;width:0;background:var(--volt);transition:width .25s linear}
+.kzboard{display:flex;flex-direction:column;gap:6px}.kzboard h3{margin:4px 0}
+.kzrow{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:#f7f4ff;font-weight:800}.kzrow span{flex:1;min-width:0;overflow-wrap:anywhere}.kzrow.me{outline:3px solid var(--accent)}
+#kz .opt:disabled{cursor:default}
 .opt.ok{outline:4px solid var(--ink);transform:scale(1.02)}
 .tokens{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:8px;border:3px dashed var(--line);border-radius:14px}
 .tok{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px 12px;font-weight:900;font-size:1rem;box-shadow:0 3px 0 var(--ink)}
@@ -293,21 +297,27 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
       <p class="muted small" id="hostEmpty" style="margin:0">Todavía no hay nadie. Comparte el PIN o el código QR.</p>
     </div>
     <div class="card">
-      <h2>Configurar la carrera</h2>
+      <h2>Configurar la partida</h2>
       <div class="modes" id="modes">
         <button class="mode" data-mode="meta" aria-pressed="true"><b>🏁 Primero a la meta</b><span class="small muted">Gana quien cruce la bandera primero. Se recarga energía respondiendo.</span></button>
         <button class="mode" data-mode="tiempo" aria-pressed="false"><b>⏱️ Contra reloj</b><span class="small muted">Gana quien avance más metros antes de que se acabe el tiempo.</span></button>
         <button class="mode" data-mode="lejos" aria-pressed="false"><b>🔋 Una sola carga</b><span class="small muted">Solo cuentan las preguntas del inicio. Llega lo más lejos posible.</span></button>
+        <button class="mode" data-mode="quiz" aria-pressed="false"><b>🧠 Quiz en vivo</b><span class="small muted">Todos responden la misma pregunta a la vez. Gana más puntos quien acierta más rápido, con bonos por racha.</span></button>
       </div>
       <div>
         <div class="small muted" style="font-weight:800;margin-bottom:6px">Temáticas de la carrera <button type="button" class="linkb" data-all="thChecks">todas</button> · <button type="button" class="linkb" data-none="thChecks">ninguna</button></div>
         <div class="checks" id="thChecks"></div>
       </div>
-      <div class="row">
+      <div class="row" id="quizOpts" hidden>
+        <label for="qnSel">Número de preguntas<select id="qnSel"><option value="10">10</option><option value="15">15</option><option value="20">20</option></select></label>
+        <label for="qtSel">Tiempo por pregunta<select id="qtSel"><option value="30">30 segundos</option><option value="35">35 segundos</option><option value="40">40 segundos</option><option value="45">45 segundos</option></select></label>
+        <label for="qlvSel">Nivel<select id="qlvSel"><option value="0">Todos</option><option value="1">A1.1</option><option value="2">A1.2</option><option value="3">A1.3</option><option value="4">A2.1</option><option value="5">A2.2</option><option value="6">A2.3</option><option value="7">B1.1</option><option value="8">B1.2</option><option value="9">B1.3</option><option value="10">B2.1</option></select></label>
+      </div>
+      <div class="row" id="raceRow">
         <label for="warmSel">Ronda de preguntas inicial<select id="warmSel"><option value="30">30 segundos</option><option value="45" selected>45 segundos</option><option value="60">1 minuto</option><option value="90">1 min 30 s</option></select></label>
         <label for="durSel">Duración máxima de la carrera<select id="durSel"><option value="120">2 minutos</option><option value="180">3 minutos</option><option value="300">5 minutos</option><option value="360" selected>6 minutos</option><option value="480">8 minutos</option><option value="600">10 minutos</option></select></label>
       </div>
-      <div>
+      <div id="raceTypes">
         <div class="small muted" style="font-weight:800;margin-bottom:6px">Tipos de pregunta</div>
         <div class="checks" id="typeChecks"></div>
       </div>
@@ -323,6 +333,15 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
     <canvas class="full" id="hcv"></canvas>
     <div id="hrFeed" class="feed" aria-live="polite"></div>
     <button class="btn w" id="hrStop">Terminar ahora</button>
+  </section>
+
+  <!-- QUIZ EN VIVO (profe y jugadores) -->
+  <section id="kz" class="card" hidden>
+    <div class="qtop"><b id="kzNum"></b><span class="small" style="font-weight:900" id="kzCount"></span><div class="bigtime" id="kzTime"></div></div>
+    <div class="kzbar"><i id="kzBar"></i></div>
+    <div id="kzBody" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div class="kzboard" id="kzBoard"></div>
+    <div class="row" id="kzHost" hidden><button class="btn y" id="kzNext">Mostrar respuesta</button><button class="btn" id="kzAgain" hidden>Otra partida</button><button class="btn w" id="kzLobby">Volver a la sala</button></div>
   </section>
 
   <!-- RESULTADOS -->
@@ -396,7 +415,7 @@ const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
 const clean=s=>String(s??'').slice(0,16);
 const hid=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
 function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const screens=['home','soloCfg','login','levels','stats','listen','profile','wait','host','hostRace','podium'];
+const screens=['home','soloCfg','login','levels','stats','listen','profile','wait','host','hostRace','podium','kz'];
 function show(id){for(const s of screens)$('#'+s).hidden=s!==id;$('#game').hidden=id!=='game';if(id!=='game')closeQuiz(true);scrollTo(0,0)}
 
 /* ================= personajes ================= */
@@ -652,7 +671,7 @@ let role=null;          // 'player' | 'host' | 'solo'
 let fb=null,uid=null,offset=0;
 let pin=null,roomRef=null,room=null,meRef=null;
 const sNow=()=>Date.now()+offset;
-const DEF_CFG={v:2,mode:'meta',dur:360,warm:45,th:['ps','past','pp','fut','c0','c1','used','phr','voc'],types:['mc','voc','order','type','qs','fix']};
+const DEF_CFG={v:2,qn:10,qt:30,qlv:0,mode:'meta',dur:360,warm:45,th:['ps','past','pp','fut','c0','c1','used','phr','voc'],types:['mc','voc','order','type','qs','fix']};
 
 async function initFB(){
   if(fb)return fb;
@@ -744,7 +763,8 @@ function onRoomPlayer(r){
   const mine=r.players&&r.players[uid];
   if(!mine){leaveRoom('Saliste de la sala.');return}
   if(mine.on===false)meRef.child('on').set(true);
-  if(r.state==='play'&&r.round!==myRound)startRound(r);
+  if(r.state==='quiz')renderKz();
+  else if(r.state==='play'&&r.round!==myRound)startRound(r);
   else if(r.state==='lobby')renderWait();
   else if(r.state==='done'){if(phase==='warm'||phase==='count'||phase==='race')finishLocal();showPodium()}
   else if(!$('#podium').hidden)showPodium();
@@ -792,12 +812,14 @@ function initHostSelects(){
 function syncCfgUI(){
   for(const m of document.querySelectorAll('.mode'))m.setAttribute('aria-pressed',m.dataset.mode===cfg.mode);
   setThemes('#thChecks',cfg.th);$('#warmSel').value=cfg.warm;$('#durSel').value=cfg.dur;
+  $('#qnSel').value=cfg.qn;$('#qtSel').value=cfg.qt;$('#qlvSel').value=cfg.qlv;const qz=cfg.mode==='quiz';
+  $('#quizOpts').hidden=!qz;$('#raceRow').hidden=$('#raceTypes').hidden=qz;$('#startBtn').textContent=qz?'▶ Empezar quiz':'▶ Empezar carrera';
   for(const i of document.querySelectorAll('#typeChecks input'))i.checked=cfg.types.includes(i.value);
 }
 function readCfg(){
   const th=getThemes('#thChecks');
   const types=[...document.querySelectorAll('#typeChecks input:checked')].map(i=>i.value);
-  cfg={v:2,mode:cfg.mode,dur:+$('#durSel').value,warm:+$('#warmSel').value,th:th.length?th:DEF_CFG.th,types:types.length?types:['mc']};
+  cfg={v:2,qn:+$('#qnSel').value,qt:+$('#qtSel').value,qlv:+$('#qlvSel').value,mode:cfg.mode,dur:+$('#durSel').value,warm:+$('#warmSel').value,th:th.length?th:DEF_CFG.th,types:types.length?types:['mc']};
   store.set('vd_cfg',JSON.stringify(cfg));
 }
 function themeChecks(sel){
@@ -846,12 +868,14 @@ function renderHost(){
     $('#hostCount').textContent=list.length+' / 12';$('#hostEmpty').hidden=list.length>0;
   }else if(room.state==='play'){if($('#hostRace').hidden)show('hostRace')}
   else if(room.state==='done')showPodium();
+  else if(room.state==='quiz')renderKz();
 }
 $('#startBtn').onclick=async()=>{
   readCfg();
   const n=roomPlayers().filter(p=>p.on).length;
   if(!n){$('#hostMsg').textContent='Espera a que entre al menos un jugador.';return}
   $('#hostMsg').textContent='';
+  if(cfg.mode==='quiz')return startQuiz();
   await roomRef.update({state:'play',round:num(room.round)+1,seed:Math.random()*2**31|0,t0:sNow(),cfg});
 };
 $('#closeRoom').onclick=async()=>{const r=roomRef;clearInterval(hostTimer);roomRef.off();store.del('vd_host');$('#goBackHost').hidden=true;role=null;show('home');await r.remove().catch(()=>{})};
@@ -860,6 +884,7 @@ $('#againBtn').onclick=()=>{if(role==='host'){show('host');$('#startBtn').click(
 $('#podLobby').onclick=()=>roomRef.update({state:'lobby'});
 function times(r){const w=r.t0+r.cfg.warm*1000,s=w+3500;return{warmEnd:w,raceStart:s,raceEnd:s+r.cfg.dur*1000}}
 function hostTick(){
+  if(room&&room.state==='quiz'&&role==='host')return kzHostTick();
   if(!room||room.state!=='play'||role!=='host')return;
   const T=times(room),now=sNow(),ps=roomPlayers().filter(p=>p.r===room.round&&p.on);
   const allDone=ps.length>0&&ps.every(p=>p.f!=null||p.out);
@@ -903,6 +928,106 @@ function drawHost(t){
     if(p.f!=null){g.font='900 13px Nunito, sans-serif';g.fillStyle=INK;g.fillText('¡Meta! '+fmt(p.f/1000),cx+26,y+36)}
   });
 }
+
+/* ================= quiz en vivo (todos la misma pregunta; puntos por rapidez y racha) ================= */
+// El profe elige las preguntas y calcula los puntajes (sc); cada jugador solo escribe su respuesta (qa) en su propio nodo.
+const SHAPES=['▲','◆','●','■'];
+const kzPts=(dt,T)=>Math.round(1000-500*Math.min(1,Math.max(0,dt)/T));   // acierto: 1000 si es al instante, 500 al final
+const kzBonus=k=>k>=2?Math.min(500,(k-1)*100):0;                         // racha: +100 por acierto seguido, tope +500
+const kzPool=c=>{const th=c.th&&c.th.length?c.th:THEMES.map(t=>t[0]);return BANK.filter(q=>(q.tipo==='mc'||q.tipo==='voc')&&th.includes(q.th)&&(!c.qlv||q.lv===c.qlv))};
+function kzQ(z,i){const q=BANK.find(x=>x.id===z.ids[i]);if(!q)return null;
+  const R=mulberry32(z.seed+i),o=[q.r,...q.list].slice(0,4);for(let k=o.length-1;k>0;k--){const j=R()*(k+1)|0;[o[k],o[j]]=[o[j],o[k]]}return{q,o}}
+function kzPlayers(){return Object.entries((room&&room.players)||{}).filter(([,v])=>v&&typeof v==='object'&&v.on!==false)
+  .map(([id,v])=>({id,me:id===uid,qa:v.qa&&typeof v.qa==='object'&&num(v.qa.r)===num(room.round)?{i:num(v.qa.i),c:String(v.qa.c??''),t:num(v.qa.t)}:null}))}
+function kzRank(){const sc=room.sc||{};return Object.entries(room.players||{}).filter(([,v])=>v&&typeof v==='object').map(([id,v])=>{const x=sc[id]||{};
+  return{id,me:id===uid,n:clean(v.n),a:num(v.a),s:num(x.s),k:num(x.k),ok:num(x.ok),on:v.on!==false}}).filter(p=>p.on||p.s).sort((a,b)=>b.s-a.s)}
+async function startQuiz(){
+  const pool=kzPool(cfg);
+  if(pool.length<cfg.qn){$('#hostMsg').textContent=`Con esa selección solo hay ${pool.length} preguntas de opción múltiple. Marca más temáticas o elige otro nivel.`;return}
+  const ids=shuffle(pool).slice(0,cfg.qn).map(q=>q.id);
+  await roomRef.update({state:'quiz',round:num(room.round)+1,cfg,sc:null,qz:{ids,seed:Math.random()*2**31|0,i:0,t0:sNow()+4000,rev:false,end:false}});
+}
+function kzHostTick(){
+  const z=room.qz;if(!z||z.rev||z.end)return;
+  const T=num(room.cfg.qt,30)*1000,now=sNow();if(now<z.t0)return;
+  const ps=kzPlayers(),n=ps.filter(p=>p.qa&&p.qa.i===z.i).length;
+  if(now>z.t0+T+800||(ps.length&&n>=ps.length))kzReveal();
+}
+let kzRevealed='';
+function kzReveal(){
+  const z=room.qz,key=room.round+'-'+z.i;if(kzRevealed===key)return;kzRevealed=key;
+  const cur=kzQ(z,z.i),T=num(room.cfg.qt,30)*1000,up={'qz/rev':true};
+  for(const p of kzPlayers()){
+    const old=(room.sc&&room.sc[p.id])||{},a=p.qa&&p.qa.i===z.i?p.qa:null,ok=!!(a&&cur&&a.c===cur.q.r);
+    const k=ok?num(old.k)+1:0,g=ok?kzPts(a.t-z.t0,T)+kzBonus(k):0;
+    up['sc/'+p.id]={s:num(old.s)+g,k,ok:num(old.ok)+(ok?1:0),g,i:z.i};
+  }
+  roomRef.update(up);
+}
+function kzAnswer(c){
+  const z=room&&room.qz;if(!meRef||role!=='player'||!z||z.rev||sNow()<z.t0)return;
+  meRef.update({qa:{r:num(room.round),i:z.i,c,t:sNow()}}).catch(()=>{});
+}
+$('#kzNext').onclick=()=>{const z=room&&room.qz;if(!z)return;
+  if(!z.rev)return kzReveal();
+  if(z.i+1>=z.ids.length)roomRef.update({'qz/end':true});
+  else roomRef.update({'qz/i':z.i+1,'qz/t0':sNow()+3000,'qz/rev':false});
+};
+$('#kzAgain').onclick=()=>startQuiz();
+$('#kzLobby').onclick=()=>roomRef.update({state:'lobby',qz:null});
+function kzBoardRender(box,n,final){
+  const list=kzRank(),h=document.createElement('h3');h.textContent=final?'🏆 Clasificación':'Top '+Math.min(n,list.length);box.append(h);
+  list.forEach((p,i)=>{if(i>=n&&!p.me)return;
+    const r=document.createElement('div');r.className='kzrow'+(p.me?' me':'');
+    const pos=document.createElement('b');pos.textContent=['🥇','🥈','🥉'][i]||(i+1)+'.';
+    const nm=document.createElement('span');nm.textContent=p.n+(p.me?' (tú)':'')+(p.k>=2?' 🔥'+p.k:'');
+    const sc=document.createElement('b');sc.textContent=p.s.toLocaleString('es')+' pts'+(final?' · ✅ '+p.ok:'');
+    r.append(pos,avCanvas(p.a,final&&i<3?56:36,false),nm,sc);box.append(r)});
+}
+let kzSig='',kzTickS=-1,kzSnd='';
+function renderKz(){
+  if(!room||room.state!=='quiz'||!room.qz||!BANK)return;
+  if($('#kz').hidden){show('kz');kzSig=''}
+  const z=room.qz,T=num(room.cfg&&room.cfg.qt,30)*1000,now=sNow(),host=role==='host',cur=kzQ(z,z.i);
+  const ph=z.end?'end':z.rev?'rev':now<z.t0?'ready':'q';
+  const ps=kzPlayers(),ans=ps.filter(p=>p.qa&&p.qa.i===z.i),my=ps.find(p=>p.me),myA=my&&my.qa&&my.qa.i===z.i?my.qa:null;
+  const left=(z.t0+T-now)/1000;
+  $('#kzNum').textContent=ph==='end'?'🏆 Resultados finales':`Pregunta ${z.i+1} de ${z.ids.length}`;
+  $('#kzTime').textContent=ph==='q'?Math.max(0,Math.ceil(left)):ph==='ready'?Math.max(1,Math.ceil((z.t0-now)/1000)):'';
+  $('#kzBar').style.width=ph==='q'?Math.max(0,left*1000/T*100)+'%':ph==='ready'?'100%':'0%';
+  $('#kzCount').textContent=ph==='q'||ph==='rev'?`${ans.length} / ${ps.length} respondieron`:'';
+  if(ph==='q'&&!myA&&!host&&left<=5&&Math.ceil(left)!==kzTickS){kzTickS=Math.ceil(left);if(kzTickS>0)sfx('tick')}
+  $('#kzHost').hidden=!host;
+  if(host){$('#kzNext').hidden=ph==='end';$('#kzNext').textContent=ph==='rev'?(z.i+1>=z.ids.length?'Ver podio 🏆':'Siguiente pregunta →'):'Mostrar respuesta';$('#kzAgain').hidden=ph!=='end'}
+  const sig=[room.round,z.i,ph,myA?myA.c:'',host&&ph==='rev'?ans.length:'',ph==='rev'||ph==='end'?JSON.stringify(room.sc||{}):''].join('|');
+  if(sig===kzSig)return;kzSig=sig;
+  const body=$('#kzBody'),board=$('#kzBoard');body.replaceChildren();board.replaceChildren();
+  if(ph==='end'){kzBoardRender(board,99,true);if(kzSnd!=='end'+room.round){kzSnd='end'+room.round;sfx('win')}return}
+  if(!cur){body.textContent='No se encontró la pregunta.';return}
+  if(ph==='ready'){const h=document.createElement('div');h.className='qtext';h.style.textAlign='center';h.textContent='¡Prepárate! 👀';body.append(h);return}
+  const p=document.createElement('div');p.className='qtext';p.innerHTML=rich(cur.q.p);body.append(p);
+  if(cur.q.o){const se=document.createElement('div');se.className='qsent';se.innerHTML=rich(cur.q.o);body.append(se)}
+  const box=document.createElement('div');box.className='opts';
+  cur.o.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt';const k=document.createElement('kbd');k.textContent=SHAPES[i];b.append(k,document.createTextNode(o));
+    if(ph==='rev'){b.classList.add(o===cur.q.r?'ok':'dim');if(host){const e=document.createElement('kbd');e.style.marginLeft='auto';e.textContent=ans.filter(a=>a.qa.c===o).length;b.append(e)}}
+    else if(myA&&myA.c!==o)b.classList.add('dim');
+    b.disabled=host||ph!=='q'||!!myA;b.onclick=()=>kzAnswer(o);box.append(b);
+  });
+  body.append(box);
+  const fb=document.createElement('div');fb.className='qtext';fb.style.textAlign='center';
+  if(ph==='q'&&myA)fb.textContent='¡Respuesta enviada! Esperando a los demás… ⏳';
+  if(ph==='rev'){
+    if(!host){const x=room.sc&&room.sc[uid],ok=!!(x&&x.i===z.i&&x.g>0);
+      fb.textContent=ok?`✅ ¡Correcto! +${x.g} puntos`+(x.k>=2?` · 🔥 racha de ${x.k}`:''):myA?'❌ Incorrecto':'⌛ Se acabó el tiempo';
+      fb.style.color=ok?'var(--ok)':'var(--bad)';
+      if(kzSnd!==room.round+'-'+z.i){kzSnd=room.round+'-'+z.i;sfx(ok?'ok':'bad')}}
+    if(cur.q.x){const x=document.createElement('div');x.className='small';x.innerHTML=rich(cur.q.x);body.append(x)}
+    kzBoardRender(board,5,false);
+  }
+  if(fb.textContent)body.append(fb);
+}
+setInterval(()=>{if(!$('#kz').hidden)renderKz()},250);
 
 /* ================= cuenta y avance ================= */
 // La cuenta es usuario + contraseña: la clave en la base es SHA-256 de los dos, así nadie puede listar ni adivinar el avance de otro.
