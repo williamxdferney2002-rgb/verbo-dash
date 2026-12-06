@@ -86,6 +86,8 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 .bar{flex:1 1 140px;min-width:100px;height:26px;border-radius:999px;background:#ffffffe6;border:2px solid var(--ink);overflow:hidden;position:relative}
 .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ffb703,var(--volt));transition:width .15s}
 .bar span{position:relative;display:block;text-align:center;font-size:.8rem;line-height:22px;font-weight:900}
+.musb.off{opacity:.4;text-decoration:line-through}
+.musfix{right:64px!important}
 .sndfix{position:fixed;right:12px;bottom:12px;z-index:4;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:1.2rem;box-shadow:0 3px 0 var(--ink)}
 .hbtn{border:2px solid var(--ink);border-radius:999px;background:var(--volt);font-weight:900;padding:4px 12px;font-size:.9rem}
 .hbtn.pulse{animation:pulse .7s ease-in-out infinite alternate;box-shadow:0 0 0 4px #ffd23f88}
@@ -365,7 +367,8 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
     <span class="pill" id="posTxt" hidden></span>
     <span class="pill" id="fxTxt" hidden></span>
     <button class="hbtn" id="rechargeBtn">⚡ Responder</button>
-    <button class="hbtn sndb" style="background:#fff" aria-label="Sonido">🔊</button>
+    <button class="hbtn musb" style="background:#fff" aria-label="Música" title="Música">🎵</button>
+    <button class="hbtn sndb" style="background:#fff" aria-label="Sonido" title="Todo el sonido">🔊</button>
     <button class="hbtn" id="fsBtn" style="background:#fff" aria-label="Pantalla completa">⛶</button>
   </div>
   <div class="toast" id="toast" hidden></div>
@@ -1263,7 +1266,7 @@ renderAcct();syncAcct();
 let soloExtra={},soloMsg='',nextLv=0;
 async function startSolo(extra){
   await bankP;role='solo';pin=null;if(extra)soloExtra=extra;soloMsg='';nextLv=0;
-  const c={...DEF_CFG,...cfg,...soloExtra};c.dur=Math.max(num(c.dur),DEF_CFG.dur);
+  const c={...DEF_CFG,...cfg,...soloExtra};c.dur=Math.max(num(c.dur),DEF_CFG.dur);if(!ENERGY[c.mode])c.mode='meta';   // el modo quiz es solo para salas
   room={state:'play',round:1,seed:Math.random()*2**31|0,t0:sNow(),cfg:{...c,warm:30},players:{}};
   myRound=-1;startRound(room);
 }
@@ -1578,7 +1581,7 @@ const fx=[];          // partículas
 const springHit=new Map();
 function puff(x,y,n,col,spd=1.5,size=4,life=30){for(let i=0;i<n;i++)fx.push({x,y,vx:(Math.random()-.5)*spd*2,vy:-Math.random()*spd,life,max:life,col,size:size*(.6+Math.random()*.6)})}
 /* ================= sonido ================= */
-const SND={ctx:null,on:store.get('vd_snd')!=='0',t:0,b:0,tick:0};
+const SND={ctx:null,on:store.get('vd_snd')!=='0',mu:store.get('vd_mus')!=='0',t:0,b:0,tick:0};
 const mf=m=>440*2**((m-69)/12);
 function note(m,t,d,v,type='sine',dest=SND.mus){const C=SND.ctx,o=C.createOscillator(),g=C.createGain();o.type=type;o.frequency.value=mf(m);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.4,d*.25));g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.05)}
@@ -1586,7 +1589,7 @@ function sweep(f0,f1,d,v,type='sine'){const C=SND.ctx,t=C.currentTime,o=C.create
   o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(SND.fx);o.start(t);o.stop(t+d+.02)}
 const CHORDS=[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,59]],PENT=[60,62,64,67,69,72,74,76];   // Cmaj7 Am7 Fmaj7 G
 function musicTick(){   // música relajante: acorde suave, bajo y campanitas al azar, con eco
-  const C=SND.ctx;if(!C||C.state!=='running'||!SND.on||document.hidden)return;
+  const C=SND.ctx;if(!C||C.state!=='running'||!SND.on||!SND.mu||document.hidden)return;
   if(SND.t<C.currentTime)SND.t=C.currentTime+.05;
   while(SND.t<C.currentTime+1){const beat=.86,ch=CHORDS[(SND.b>>3)%4];
     if(SND.b%8===0)for(const m of ch)note(m,SND.t,beat*8.4,.045,'triangle');
@@ -1598,7 +1601,7 @@ function audioInit(){
   if(SND.ctx){if(SND.ctx.state==='suspended')SND.ctx.resume();return}
   try{const C=SND.ctx=new (window.AudioContext||window.webkitAudioContext)();
     SND.master=C.createGain();SND.master.gain.value=SND.on?1:0;SND.master.connect(C.destination);
-    SND.mus=C.createGain();SND.mus.gain.value=.55;const lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;
+    SND.mus=C.createGain();SND.mus.gain.value=SND.mu?.55:0;const lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;
     const dl=C.createDelay();dl.delayTime.value=.43;const fb=C.createGain();fb.gain.value=.33;
     SND.mus.connect(lp);lp.connect(SND.master);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(SND.master);
     SND.fx=C.createGain();SND.fx.gain.value=.6;SND.fx.connect(SND.master);setInterval(musicTick,250)}catch{SND.ctx=null}
@@ -1616,8 +1619,14 @@ function sfx(k){
   else if(k==='box')[76,79,84].forEach((m,i)=>note(m,t+i*.07,.35,.1,'sine',SND.fx));
   else if(k==='win')[67,72,76,79,84].forEach((m,i)=>note(m,t+i*.11,.8,.1,'sine',SND.fx));
 }
-function sndUi(){for(const b of document.querySelectorAll('.sndb'))b.textContent=SND.on?'🔊':'🔇';const f=document.querySelector('.sndfix');if(f)f.hidden=!$('#game').hidden}
-for(const b of document.querySelectorAll('.sndb'))b.onclick=e=>{e.stopPropagation();audioInit();SND.on=!SND.on;store.set('vd_snd',SND.on?'1':'0');if(SND.master)SND.master.gain.value=SND.on?1:0;sndUi();b.blur()};
+function sndUi(){for(const b of document.querySelectorAll('.sndb'))b.textContent=SND.on?'🔊':'🔇';
+  for(const b of document.querySelectorAll('.musb')){b.classList.toggle('off',!SND.mu);b.setAttribute('aria-pressed',SND.mu)}
+  for(const f of document.querySelectorAll('.sndfix'))f.hidden=!$('#game').hidden}
+// delegado: los botones de la esquina están después de este script
+document.addEventListener('click',e=>{const b=e.target.closest('.sndb,.musb');if(!b)return;e.stopPropagation();audioInit();
+  if(b.classList.contains('musb')){SND.mu=!SND.mu;store.set('vd_mus',SND.mu?'1':'0');if(SND.mus)SND.mus.gain.value=SND.mu?.55:0}
+  else{SND.on=!SND.on;store.set('vd_snd',SND.on?'1':'0');if(SND.master)SND.master.gain.value=SND.on?1:0}
+  sndUi();b.blur()},true);
 for(const ev of['pointerdown','keydown'])document.addEventListener(ev,audioInit);
 sndUi();setInterval(sndUi,800);
 
@@ -2052,6 +2061,7 @@ function loop(t){
 }
 requestAnimationFrame(loop);
 </script>
-<button class="sndb sndfix" aria-label="Sonido">🔊</button>
+<button class="musb sndfix musfix" aria-label="Música" title="Música">🎵</button>
+<button class="sndb sndfix" aria-label="Sonido" title="Todo el sonido">🔊</button>
 </body>
 </html>
