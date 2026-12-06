@@ -608,7 +608,7 @@ function paintLive(t){
 
 /* ================= banco de preguntas ================= */
 let BANK=null,LEVELS=[];
-const THEMES=[['ps','Presente simple'],['past','Pasado simple'],['pastc','Pasado continuo y used to'],['pp','Presente perfecto'],['fut','Futuro: will y going to'],['c0','Condicional cero'],['c1','Primer condicional'],['c2','Segundo y tercer condicional'],['comp','Comparativos y superlativos'],['adj','Adjetivos -ed / -ing'],['rel','Oraciones de relativo'],['prep','Preposiciones y -ing'],['mod','Modales: must, should, can…'],['used','Used to · be used to · get used to'],['phr','Phrasal verbs (get, take, make…)'],['voc','Significados de palabras y expresiones']];
+const THEMES=[['ps','Presente simple'],['past','Pasado simple'],['pastc','Pasado continuo y used to'],['pp','Presente perfecto'],['fut','Futuro: will y going to'],['c0','Condicional cero'],['c1','Primer condicional'],['c2','Segundo y tercer condicional'],['comp','Comparativos y superlativos'],['adj','Adjetivos -ed / -ing'],['rel','Oraciones de relativo'],['prep','Preposiciones y -ing'],['mod','Modales: must, should, can…'],['used','Used to · be used to · get used to'],['phr','Phrasal verbs (get, take, make…)'],['irr','Verbos irregulares'],['gi','Gerundio o infinitivo'],['art','Artículos y cuantificadores'],['pas','Voz pasiva'],['rep','Estilo indirecto'],['voc','Significados de palabras y expresiones']];
 const THN=Object.fromEntries(THEMES);
 const TYPES={mc:'Elige',voc:'Vocabulario',order:'Ordena la oración',type:'Escríbelo',qs:'¿Quién soy?',fix:'Corrige el error'};
 const bankP=fetch('preguntas.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
