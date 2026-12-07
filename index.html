@@ -68,6 +68,7 @@ input:focus,select:focus{border-color:var(--grape)}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .tgroups{display:flex;flex-direction:column;gap:12px}.tgroup{display:flex;flex-direction:column;gap:6px}.tghead{text-align:left;font-weight:900;font-size:1rem;color:var(--ink);text-decoration:none}
 .qhint{color:var(--muted);font-weight:800;font-size:.85rem;margin-top:-4px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.howtxt p{margin:0 0 10px;line-height:1.45}
 .helpb{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);background:#fff7d6;font-weight:900;font-size:.8rem;line-height:1;padding:0;color:var(--ink);cursor:pointer}
 #qHintEs{flex-basis:100%;background:#fff7d6;border-radius:10px;padding:6px 10px;color:var(--ink)}
 .check{display:flex;flex-direction:row;align-items:center;gap:6px;background:#f7f4ff;border:2px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);font-size:.9rem}
@@ -133,7 +134,8 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 .tokens{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:8px;border:3px dashed var(--line);border-radius:14px}
 .tok{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px 12px;font-weight:900;font-size:1rem;box-shadow:0 3px 0 var(--ink)}
 .tokens.ans .tok{background:var(--volt)}
-.feedback{font-weight:900;font-size:1.05rem}
+.feedback{font-weight:900;font-size:1.05rem;display:flex;flex-direction:column;gap:4px}
+.fbno{color:var(--bad)}.fbok{color:var(--ok)}.fbsent{font-weight:700;background:#f7f4ff;border-radius:10px;padding:6px 10px}.fbsent mark{background:#c8f7d4;border-radius:4px;padding:0 3px;font-weight:900}
 .expl{background:#fff7d6;border-radius:12px;padding:10px 12px;line-height:1.4}
 .warmhead{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f7f4ff;border-radius:14px;padding:8px 14px}
 .warmhead .bigtime{font-size:2rem}
@@ -195,6 +197,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
         <button class="btn g" id="goReview">❌ Mis errores<small id="revCount">aún no tienes</small></button>
         <button class="btn w" id="goListen">🎧 Listening<small>escucha y escribe</small></button>
         <button class="btn w" id="goStats">📈 Mi avance<small>y palabras marcadas</small></button>
+        <button class="btn w" id="goHow">❓ How to play<small>cómo se juega</small></button>
       </div>
       <p class="msg" id="homeMsg2"></p>
     </div>
@@ -209,6 +212,30 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
     <p class="msg" id="soloMsg"></p>
     <button class="btn y block" id="soloGo" style="font-size:1.3rem">▶ Empezar</button>
     <button class="btn w" id="soloBack">Volver</button>
+  </section>
+
+  <!-- CÓMO SE JUEGA -->
+  <section id="howto" class="card" hidden>
+    <div class="qtop"><h2>❓ How to play</h2><button type="button" class="helpb" id="howHelp" aria-label="Ver en español" aria-expanded="false" style="width:auto;padding:0 10px;height:28px">? Español</button></div>
+    <div id="howEn" class="howtxt">
+      <p><b>🎯 Goal:</b> answer questions in English to get energy ⚡, then run, jump and climb to the finish flag 🏁 across the volcano.</p>
+      <p><b>🎮 Controls:</b> ◀ ▶ (or ← → / A D) to move, ⤒ (or ↑ / W / Space) to jump. On a phone, use the buttons on the screen.</p>
+      <p><b>⚡ Energy:</b> walking and jumping use energy. Press the <b>⚡ Responder</b> button (or E) any time to answer more questions. Harder questions give more energy.</p>
+      <p><b>❓ Questions:</b> read the instruction 👉 under the question. Tap <b>?</b> to see it in Spanish. Choose an option (keys 1–4), type, or put words in order. If you make a mistake, you see the correct answer and <b>💡 Why</b>.</p>
+      <p><b>🎁 Surprises:</b> boxes give prizes, 🎯 surprise questions can freeze you, and if you fall into the lava 🛟 a lifeline question can save you.</p>
+      <p><b>📚 Ways to practise:</b> 🪜 Levels (A1.1 to B2.1, win ⭐ stars), 🎯 By topic (choose grammar), ❌ My mistakes, 🎧 Listening.</p>
+      <p><b>🧑‍🏫 In class:</b> the teacher creates a room and shows the PIN. Students join from their phones. Modes: first to the finish, against the clock, one charge, or 🧠 live quiz (fast correct answers win more points).</p>
+    </div>
+    <div id="howEs" class="howtxt" hidden>
+      <p><b>🎯 Objetivo:</b> responde preguntas en inglés para ganar energía ⚡, y luego corre, salta y escala hasta la bandera 🏁 cruzando el volcán.</p>
+      <p><b>🎮 Controles:</b> ◀ ▶ (o ← → / A D) para moverte, ⤒ (o ↑ / W / Espacio) para saltar. En el celular, usa los botones de la pantalla.</p>
+      <p><b>⚡ Energía:</b> caminar y saltar gastan energía. Toca <b>⚡ Responder</b> (o E) cuando quieras para responder más preguntas. Las más difíciles dan más energía.</p>
+      <p><b>❓ Preguntas:</b> lee la instrucción 👉 debajo de la pregunta. Toca <b>?</b> para verla en español. Elige una opción (teclas 1–4), escribe u ordena palabras. Si te equivocas, ves la respuesta correcta y <b>💡 el porqué</b>.</p>
+      <p><b>🎁 Sorpresas:</b> las cajas dan premios, las 🎯 preguntas sorpresa pueden congelarte y, si caes a la lava, 🛟 una pregunta salvavidas te puede rescatar.</p>
+      <p><b>📚 Formas de practicar:</b> 🪜 Niveles (de A1.1 a B2.1, gana ⭐ estrellas), 🎯 Por temáticas (eliges la gramática), ❌ Mis errores, 🎧 Listening.</p>
+      <p><b>🧑‍🏫 En clase:</b> el profe crea una sala y muestra el PIN. Los alumnos entran desde su celular. Modos: primero a la meta, contra reloj, una sola carga o 🧠 quiz en vivo (gana más puntos quien acierta más rápido).</p>
+    </div>
+    <button class="btn w" id="howBack">Volver</button>
   </section>
 
   <!-- CUENTA -->
@@ -423,7 +450,7 @@ const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
 const clean=s=>String(s??'').slice(0,16);
 const hid=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
 function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const screens=['home','soloCfg','login','levels','stats','listen','profile','wait','host','hostRace','podium','kz'];
+const screens=['home','howto','soloCfg','login','levels','stats','listen','profile','wait','host','hostRace','podium','kz'];
 function show(id){for(const s of screens)$('#'+s).hidden=s!==id;$('#game').hidden=id!=='game';if(id!=='game')closeQuiz(true);scrollTo(0,0)}
 
 /* ================= personajes ================= */
@@ -1217,6 +1244,8 @@ async function openStats(){
     r.append(b,c,sp,tr,x);w.append(r)}
   show('stats');
 }
+$('#goHow').onclick=()=>{$('#howEn').hidden=false;$('#howEs').hidden=true;show('howto')};$('#howBack').onclick=()=>show('home');
+$('#howHelp').onclick=e=>{const es=$('#howEn').hidden=!$('#howEn').hidden;$('#howEs').hidden=!es;e.currentTarget.textContent=es?'English':'? Español';e.currentTarget.setAttribute('aria-expanded',es)};
 $('#goStats').onclick=openStats;$('#stBack').onclick=()=>show('home');
 
 /* listening: frases del banco (oraciones completas) */
@@ -1389,6 +1418,16 @@ function nextQ(){
   }
   qChips(false);updQuizInfo();
 }
+// al fallar: tu respuesta, la correcta, la oración completa y el porqué
+function showWrong(ans){
+  const fb=$('#qFb');fb.replaceChildren();fb.style.color='var(--ink)';
+  const line=(cls,lab,val)=>{const d=document.createElement('div');d.className=cls;const b=document.createElement('b');b.textContent=lab;d.append(b,document.createTextNode(' '+val));fb.append(d)};
+  if(String(ans||'').trim())line('fbno','✗ Your answer:',String(ans).trim());
+  line('fbok','✓ Correct answer:',curQ.r);
+  const o=curQ.o&&String(curQ.o).replace(/<[^>]*>/g,'');
+  if(o&&o.split('___').length===2&&curQ.tipo!=='fix'){const d=document.createElement('div');d.className='fbsent';const[a,b]=o.split('___');const m=document.createElement('mark');m.textContent=curQ.r;d.append(document.createTextNode('📖 '+a),m,document.createTextNode(b));fb.append(d)}
+  if(curQ.x){$('#qExpl').innerHTML='<b>💡 Why?</b> '+rich(curQ.x);$('#qExpl').hidden=false}
+}
 function check(ans,btn){
   if(qLock||!curQ)return;qLock=true;
   const ok=curQ.tipo==='mc'||curQ.tipo==='voc'?ans===curQ.r:accepts(curQ,ans);
@@ -1408,8 +1447,7 @@ function check(ans,btn){
     $('#qFb').textContent=`¡Muy bien! +${g} ⚡`;$('#qFb').style.color='var(--ok)';
     if(wordsOpen)$('#qNext').hidden=false;else setTimeout(()=>{if(quizOpen()&&qLock)nextQ()},700);
   }else{
-    $('#qFb').textContent='Respuesta correcta: '+curQ.r;$('#qFb').style.color='var(--bad)';
-    if(curQ.x){$('#qExpl').innerHTML=rich(curQ.x);$('#qExpl').hidden=false}
+    showWrong(ans);
     if(rescueMode){rescuing='fail';$('#qNext').textContent='Volver al inicio 😢'}
     else if(qMode==='bonus'){addEffect('slow',8000);$('#qNext').textContent='Seguir (lento 8 s) 🐢'}
     else if(qMode==='surprise'){freezeMe(10000,null);$('#qNext').textContent='Seguir (congelado 10 s) 🥶'}
