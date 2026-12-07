@@ -66,6 +66,8 @@ input:focus,select:focus{border-color:var(--grape)}
 .mode b{font-family:var(--display);font-size:1.15rem}
 .mode[aria-pressed="true"]{border-color:var(--accent);background:#fff0f5}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
+.tgroups{display:flex;flex-direction:column;gap:12px}.tgroup{display:flex;flex-direction:column;gap:6px}.tghead{text-align:left;font-weight:900;font-size:1rem;color:var(--ink);text-decoration:none}
+.qhint{color:var(--muted);font-weight:800;font-size:.85rem;margin-top:-4px}
 .check{display:flex;flex-direction:row;align-items:center;gap:6px;background:#f7f4ff;border:2px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);font-size:.9rem}
 .check input{width:auto;margin:0}
 .check em{font-style:normal;opacity:.6;font-size:.8em}
@@ -199,7 +201,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
   <!-- PRÁCTICA: elegir temáticas -->
   <section id="soloCfg" class="card" hidden>
     <h2>¿Qué quieres practicar?</h2>
-    <p class="muted" style="margin:0">Marca una o varias temáticas. Las preguntas saldrán solo de lo que elijas.</p>
+    <p class="muted" style="margin:0">Marca una o varias temáticas. Están ordenadas de lo más fácil a lo más difícil dentro de cada bloque, y al lado ves el nivel (A1 a B2) y cuántas preguntas tiene. Toca el nombre de un bloque para marcarlo entero.</p>
     <div class="small muted" style="font-weight:800"><button type="button" class="linkb" data-all="soloTh">todas</button> · <button type="button" class="linkb" data-none="soloTh">ninguna</button></div>
     <div class="checks" id="soloTh"></div>
     <p class="msg" id="soloMsg"></p>
@@ -387,6 +389,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
     <div class="warmhead rescue" id="modeHead" hidden></div>
     <div class="qtop"><span class="tag" id="qTag"></span><span class="small" style="font-weight:900" id="qInfo"></span></div>
     <div class="qtext" id="qText"></div>
+    <div class="qhint" id="qHint"></div>
     <div class="qsent" id="qSent"></div>
     <div id="qBody"></div>
     <div><button type="button" class="linkb" id="qWordsBtn">📌 Marcar palabras que no sé</button></div>
@@ -608,8 +611,10 @@ function paintLive(t){
 
 /* ================= banco de preguntas ================= */
 let BANK=null,LEVELS=[];
-const THEMES=[['ps','Presente simple'],['past','Pasado simple'],['pastc','Pasado continuo y used to'],['pp','Presente perfecto'],['fut','Futuro: will y going to'],['c0','Condicional cero'],['c1','Primer condicional'],['c2','Segundo y tercer condicional'],['comp','Comparativos y superlativos'],['adj','Adjetivos -ed / -ing'],['rel','Oraciones de relativo'],['prep','Preposiciones y -ing'],['mod','Modales: must, should, can…'],['used','Used to · be used to · get used to'],['phr','Phrasal verbs (get, take, make…)'],['irr','Verbos irregulares'],['gi','Gerundio o infinitivo'],['art','Artículos y cuantificadores'],['pas','Voz pasiva'],['rep','Estilo indirecto'],['ppf','Past perfect'],['ppc','Present perfect continuo'],['ded','Modales de deducción: must, might, can’t'],['wish','Wish e If only'],['tag','Question tags'],['voc','Significados de palabras y expresiones']];
+const TGROUPS=[["🕐 Tiempos verbales", ["ps", "past", "irr", "pastc", "pp", "ppc", "ppf", "fut"]], ["🔀 Condicionales y deseos", ["c0", "c1", "c2", "wish"]], ["🔑 Modales", ["mod", "ded"]], ["🧩 Estructuras", ["used", "gi", "pas", "rep", "rel", "tag"]], ["📝 Palabras y frases", ["art", "comp", "adj", "prep", "phr", "voc"]]];
+const THEMES=[["ps", "Presente simple"], ["past", "Pasado simple"], ["irr", "Verbos irregulares"], ["pastc", "Pasado continuo"], ["pp", "Presente perfecto"], ["ppc", "Presente perfecto continuo"], ["ppf", "Past perfect"], ["fut", "Futuro: will y going to"], ["c0", "Condicional cero"], ["c1", "Primer condicional"], ["c2", "Segundo y tercer condicional"], ["wish", "Wish e If only (ojalá)"], ["mod", "Modales: can, must, should…"], ["ded", "Deducción: must, might, can’t"], ["used", "Used to y be used to"], ["gi", "Gerundio o infinitivo"], ["pas", "Voz pasiva"], ["rep", "Estilo indirecto"], ["rel", "Oraciones de relativo (who, which…)"], ["tag", "Question tags (…, ¿verdad?)"], ["art", "Artículos y cantidades (a, the, some…)"], ["comp", "Comparativos y superlativos"], ["adj", "Adjetivos"], ["prep", "Preposiciones"], ["phr", "Phrasal verbs"], ["voc", "Vocabulario y expresiones"]];
 const THN=Object.fromEntries(THEMES);
+const HINTS={mc:'👉 Elige la opción que completa el espacio ___.',voc:'👉 Elige la opción correcta.',order:'👉 Toca las palabras en orden para formar la oración.',type:'👉 Escribe lo que falta (o la oración completa).',qs:'👉 Lee la pista y responde.',fix:'👉 Encuentra el error y escribe la corrección.'};
 const TYPES={mc:'Elige',voc:'Vocabulario',order:'Ordena la oración',type:'Escríbelo',qs:'¿Quién soy?',fix:'Corrige el error'};
 const bankP=fetch('preguntas.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   LEVELS=d.niveles;
@@ -826,11 +831,19 @@ function readCfg(){
   store.set('vd_cfg',JSON.stringify(cfg));
 }
 function themeChecks(sel){
-  const box=$(sel);box.replaceChildren();
-  for(const [k,v] of THEMES){
-    const n=BANK.filter(q=>q.th===k).length;if(!n)continue;
-    const l=document.createElement('label');l.className='check';const i=document.createElement('input');i.type='checkbox';i.value=k;
-    const em=document.createElement('em');em.textContent=' '+n;l.append(i,document.createTextNode(v),em);box.append(l)}
+  const box=$(sel);box.replaceChildren();box.classList.add('tgroups');
+  const cefr=l=>['A1','A1','A1','A2','A2','A2','B1','B1','B1','B2'][Math.min(9,Math.max(0,l-1))];
+  for(const [g,keys] of TGROUPS){
+    const sec=document.createElement('div');sec.className='tgroup';
+    const h=document.createElement('button');h.type='button';h.className='linkb tghead';h.textContent=g;h.title='Marcar o desmarcar todo el bloque';
+    h.onclick=()=>{const ins=[...sec.querySelectorAll('input')];const on=!ins.every(i=>i.checked);ins.forEach(i=>i.checked=on)};
+    const row=document.createElement('div');row.className='checks';sec.append(h,row);
+    for(const k of keys){
+      const qs=BANK.filter(q=>q.th===k);if(!qs.length)continue;
+      const ls=qs.map(q=>q.lv).sort((a,b)=>a-b),lo=cefr(ls[Math.floor(ls.length*.15)]),hi=cefr(ls[Math.floor(ls.length*.85)]);
+      const l=document.createElement('label');l.className='check';const i=document.createElement('input');i.type='checkbox';i.value=k;
+      const em=document.createElement('em');em.textContent=' '+(lo===hi?lo:lo+'–'+hi)+' · '+qs.length;l.append(i,document.createTextNode(THN[k]),em);row.append(l)}
+    if(row.children.length)box.append(sec)}
 }
 const setThemes=(sel,th)=>{for(const i of document.querySelectorAll(sel+' input'))i.checked=(th||[]).includes(i.value)};
 const getThemes=sel=>[...document.querySelectorAll(sel+' input:checked')].map(i=>i.value);
@@ -1341,6 +1354,7 @@ function nextQ(){
   qLock=false;curQ=pickQ(room.cfg);
   $('#qTag').textContent=TYPES[curQ.tipo]+' · '+(THN[curQ.th]||'Nivel '+curQ.nivel)+({rescue:' · 🛟 salvavidas',bonus:' · 🎁 caja sorpresa',surprise:' · 🎯 sorpresa'}[qMode]||' · vale '+gainOf(curQ)+' ⚡');
   $('#qText').innerHTML=rich(curQ.p);
+  $('#qHint').textContent=HINTS[curQ.tipo]&&(curQ.tipo!=='mc'||/___/.test(curQ.o))?HINTS[curQ.tipo]:curQ.tipo==='mc'?'👉 Elige la opción correcta.':'';
   $('#qSent').hidden=!curQ.o;$('#qSent').innerHTML=rich(curQ.o);
   $('#qFb').textContent='';$('#qExpl').hidden=true;$('#qNext').hidden=true;$('#qNext').textContent='Siguiente →';
   const body=$('#qBody');body.replaceChildren();
