@@ -418,7 +418,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 <!-- INSTRUCTIVO antes de empezar -->
 <div class="overlay" id="introBox" hidden>
   <div class="card quiz">
-    <div class="qtop"><h2 style="margin:0">📖 How to play</h2><div class="bigtime" id="introTime">30</div></div>
+    <div class="qtop"><h2 style="margin:0">📖 How to play</h2><div class="bigtime" id="introTime">45</div></div>
     <div><button type="button" class="helpb" id="introHelp" style="width:auto;padding:0 10px;height:28px">? Español</button></div>
     <div class="howtxt" id="introEn">
       <p><b>1. ⚡ Answer to get energy.</b> First there is a round of questions. Every correct answer gives you energy.</p>
@@ -1696,7 +1696,7 @@ function fillGuide(el){
 }
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(makeGuide,50));
 
-const INTRO=30;   // segundos del instructivo antes de cada partida
+const INTRO=45;   // segundos del instructivo antes de cada partida
 function openIntro(){$('#introEn').hidden=false;$('#introEs').hidden=true;$('#introHelp').textContent='? Español';$('#introSkip').textContent=role==='solo'?'▶ Skip, I know how to play':'✓ Got it! Waiting for the others…';$('#introSkip').disabled=false;$('#introBox').hidden=false}
 $('#introHelp').onclick=e=>{const es=$('#introEn').hidden=!$('#introEn').hidden;$('#introEs').hidden=!es;e.currentTarget.textContent=es?'English':'? Español'};
 // solo: saltar adelanta el reloj. En sala todos empiezan juntos: solo se cierra para esperar
