@@ -69,6 +69,10 @@ input:focus,select:focus{border-color:var(--grape)}
 .tgroups{display:flex;flex-direction:column;gap:12px}.tgroup{display:flex;flex-direction:column;gap:6px}.tghead{text-align:left;font-weight:900;font-size:1rem;color:var(--ink);text-decoration:none}
 .qhint{color:var(--muted);font-weight:800;font-size:.85rem;margin-top:-4px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .howtxt p{margin:0 0 10px;line-height:1.45}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:4px 0 12px}
+.gcard{background:#fff7ef;border:2px solid #2a2440;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px;line-height:1.35;font-size:.92rem}
+.gcard img{width:100%;border-radius:8px;display:block;background:#24162c}
+
 .helpb{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);background:#fff7d6;font-weight:900;font-size:.8rem;line-height:1;padding:0;color:var(--ink);cursor:pointer}
 #qHintEs{flex-basis:100%;background:#fff7d6;border-radius:10px;padding:6px 10px;color:var(--ink)}
 .check{display:flex;flex-direction:row;align-items:center;gap:6px;background:#f7f4ff;border:2px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);font-size:.9rem}
@@ -222,7 +226,8 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
       <p><b>🎮 Controls:</b> ◀ ▶ (or ← → / A D) to move, ⤒ (or ↑ / W / Space) to jump. On a phone, use the buttons on the screen.</p>
       <p><b>⚡ Energy:</b> walking and jumping use energy. Press the <b>⚡ Responder</b> button (or E) any time to answer more questions. Harder questions give more energy.</p>
       <p><b>❓ Questions:</b> read the instruction 👉 under the question. Tap <b>?</b> to see it in Spanish. Choose an option (keys 1–4), type, or put words in order. If you make a mistake, you see the correct answer and <b>💡 Why</b>.</p>
-      <p><b>🎁 Surprises:</b> boxes give prizes, 🎯 surprise questions can freeze you, and if you fall into the lava 🛟 a lifeline question can save you.</p>
+      <p><b>🗺️ What you will find:</b></p>
+      <div class="gcards" data-g="en"></div>
       <p><b>📚 Ways to practise:</b> 🪜 Levels (A1.1 to B2.1, win ⭐ stars), 🎯 By topic (choose grammar), ❌ My mistakes, 🎧 Listening.</p>
       <p><b>🧑‍🏫 In class:</b> the teacher creates a room and shows the PIN. Students join from their phones. Modes: first to the finish, against the clock, one charge, or 🧠 live quiz (fast correct answers win more points).</p>
     </div>
@@ -231,7 +236,8 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
       <p><b>🎮 Controles:</b> ◀ ▶ (o ← → / A D) para moverte, ⤒ (o ↑ / W / Espacio) para saltar. En el celular, usa los botones de la pantalla.</p>
       <p><b>⚡ Energía:</b> caminar y saltar gastan energía. Toca <b>⚡ Responder</b> (o E) cuando quieras para responder más preguntas. Las más difíciles dan más energía.</p>
       <p><b>❓ Preguntas:</b> lee la instrucción 👉 debajo de la pregunta. Toca <b>?</b> para verla en español. Elige una opción (teclas 1–4), escribe u ordena palabras. Si te equivocas, ves la respuesta correcta y <b>💡 el porqué</b>.</p>
-      <p><b>🎁 Sorpresas:</b> las cajas dan premios, las 🎯 preguntas sorpresa pueden congelarte y, si caes a la lava, 🛟 una pregunta salvavidas te puede rescatar.</p>
+      <p><b>🗺️ Lo que vas a encontrar:</b></p>
+      <div class="gcards" data-g="es"></div>
       <p><b>📚 Formas de practicar:</b> 🪜 Niveles (de A1.1 a B2.1, gana ⭐ estrellas), 🎯 Por temáticas (eliges la gramática), ❌ Mis errores, 🎧 Listening.</p>
       <p><b>🧑‍🏫 En clase:</b> el profe crea una sala y muestra el PIN. Los alumnos entran desde su celular. Modos: primero a la meta, contra reloj, una sola carga o 🧠 quiz en vivo (gana más puntos quien acierta más rápido).</p>
     </div>
@@ -419,6 +425,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
       <p><b>2. 🏃 Run and jump.</b> Move with ◀ ▶ (or ← →) and jump with ⤒ (or ↑ / Space). Walking and jumping use energy.</p>
       <p><b>3. 🔋 Need more?</b> Press <b>⚡ Responder</b> (or E) to answer more questions during the race.</p>
       <p><b>4. 🏁 Reach the flag</b> at the top of the volcano. Watch out for the lava! 🛟</p>
+      <div class="gcards" data-g="en"></div>
       <p><b>Tip:</b> tap <b>?</b> under a question to see the instruction in Spanish. If you fail, read <b>💡 Why?</b></p>
     </div>
     <div class="howtxt" id="introEs" hidden>
@@ -426,6 +433,7 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
       <p><b>2. 🏃 Corre y salta.</b> Muévete con ◀ ▶ (o ← →) y salta con ⤒ (o ↑ / Espacio). Caminar y saltar gastan energía.</p>
       <p><b>3. 🔋 ¿Te falta?</b> Toca <b>⚡ Responder</b> (o E) para contestar más preguntas durante la carrera.</p>
       <p><b>4. 🏁 Llega a la bandera</b> en la cima del volcán. ¡Cuidado con la lava! 🛟</p>
+      <div class="gcards" data-g="es"></div>
       <p><b>Consejo:</b> toca <b>?</b> debajo de una pregunta para ver la instrucción en español. Si fallas, lee <b>💡 Why?</b></p>
     </div>
     <button class="btn y block" id="introSkip">▶ Skip</button>
@@ -1630,6 +1638,64 @@ let mode='meta',myRound=-1,phase='lobby',energy=0,correct=0,finishMs=null,outFla
 const P={x:64,y:0,vx:0,vy:0,w:24,h:28,on:false,safeX:64,safeY:0,face:1,run:false,kx:0,plat:null,platX:0,dj:false,lastJump:0};
 const keys={left:false,right:false};
 let jumpQueued=false;
+
+/* ===== guía ilustrada: escenas pintadas con los mismos dibujos del juego ===== */
+const GUIDE=[
+ ['jump','⤒⤒ Double jump','Press jump, then press it <b>again in the air</b> to go higher. Use it to climb walls. Each jump uses energy ⚡.','⤒⤒ Doble salto','Salta y vuelve a tocar saltar <b>en el aire</b> para subir más alto. Úsalo para subir muros. Cada salto gasta energía ⚡.'],
+ ['spring','🟡 Springs and 🩷 trampolines','They throw you up high. On a trampoline, <b>jump just as you land</b> to bounce even higher.','🟡 Resortes y 🩷 trampolines','Te lanzan muy alto. En el trampolín, <b>salta justo al caer</b> para rebotar todavía más.'],
+ ['ledge','🪨 Stone ledges','You can jump <b>up through them</b> from below and then stand on top.','🪨 Cornisas de piedra','Puedes atravesarlas saltando <b>desde abajo</b> y quedarte parado encima.'],
+ ['enemy','⭐ Critters and 🐦 birds','<b>Jump on top</b> of a critter to squash it. If it hits you from the side, you bounce back. <b>Don’t touch the birds</b>: they make you answer a 🛟 lifeline question.','⭐ Bichos y 🐦 pajaritos','<b>Cae encima</b> de un bicho para aplastarlo. Si te toca de lado, sales rebotado. <b>No toques los pajaritos</b>: te obligan a responder una pregunta 🛟 salvavidas.'],
+ ['danger','🔥 Lava, 💎 crystals and platforms','Lava and crystals hurt you and send you back a bit. Ride the <b>moving platforms</b> to cross. If you fall into the <b>void</b> 🕳️, answer the 🛟 lifeline question: right = you are saved, wrong = back to the start.','🔥 Lava, 💎 cristales y plataformas','La lava y los cristales te hacen daño y te devuelven un poco. Súbete a las <b>plataformas que se mueven</b> para cruzar. Si caes al <b>vacío</b> 🕳️, responde la pregunta 🛟 salvavidas: bien = te salvas, mal = vuelves al inicio.'],
+ ['box','🎁 ? boxes and 🏁 the flag','Touch a <b>?</b> box and answer: ⚡ turbo, 🔋 +1500 energy, 🥶 freeze a rival or 🎯 send them a surprise question. Wrong = slow 🐢 for 8 s. Reach the <b>META</b> flag to win!','🎁 Cajas ? y 🏁 la meta','Toca una caja <b>?</b> y responde: ⚡ turbo, 🔋 +1500 de energía, 🥶 congelar a un rival o 🎯 mandarle una pregunta sorpresa. Si fallas, vas lento 🐢 8 s. ¡Llega a la bandera <b>META</b> para ganar!'],
+];
+let guideImgs=null;
+function makeGuide(){
+  if(level)return setTimeout(makeGuide,1500);   // usa el canvas del juego: solo fuera de partida
+  const S=2,now=performance.now(),av=myAv(),out={};
+  const ghost=(x,by,a)=>{ctx.globalAlpha=a;drawAvatar(ctx,av,x,by,36,1,0,false);ctx.globalAlpha=1};
+  const arrow=(x1,y1,x2,y2)=>{ctx.strokeStyle=ctx.fillStyle='#ffd23f';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+    const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-11*Math.cos(a-.5),y2-11*Math.sin(a-.5));ctx.lineTo(x2-11*Math.cos(a+.5),y2-11*Math.sin(a+.5));ctx.fill()};
+  const say=(t,x,y,col='#fff',sz=15)=>{ctx.font=`900 ${sz}px "Baloo 2", sans-serif`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#120a16';ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)};
+  const scene=(key,map,extra)=>{
+    const W=map[0].length,H=map.length,g=new Uint8Array(W*ROWS);
+    map.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='.')g[c*ROWS+r]=+ch}));
+    level={s:g,L:W};cv.width=W*TS*S;cv.height=H*TS*S;ctx.setTransform(S,0,0,S,0,0);
+    const bg=ctx.createLinearGradient(0,0,0,H*TS);bg.addColorStop(0,'#24162c');bg.addColorStop(1,'#4a2330');ctx.fillStyle=bg;ctx.fillRect(0,0,W*TS,H*TS);
+    for(let c=0;c<W;c++)for(let r=0;r<H;r++)if(g[c*ROWS+r])drawTile(g[c*ROWS+r],c,r,c*TS,r*TS,now);
+    extra();out[key]=cv.toDataURL();
+  };
+  try{
+    scene('jump',['.........','.........','......222','......222','111111111'],()=>{
+      ghost(36,128,1);arrow(48,92,92,62);say('1',62,64,'#ffd23f',18);ghost(108,88,.5);
+      arrow(118,50,170,24);say('2',136,28,'#ffd23f',18);ghost(186,40,.5);arrow(196,40,226,54);ghost(240,64,1)});
+    scene('spring',['.........','.........','.........','..5...7..','111111111'],()=>{
+      ghost(80,96,.9);arrow(104,94,104,14);say('BOING!',62,22,'#ffd23f');
+      ghost(208,96,.9);arrow(232,94,232,8);say('⤒ + ⤒',190,30,'#ff8fb1')});
+    scene('ledge',['........','..333...','........','........','11111111'],()=>{
+      ghost(112,128,1);arrow(140,118,140,22);ghost(112,32,.5);say('✓',176,26,'#7dff9a',22)});
+    scene('enemy',['.........','.........','.........','111111111'],()=>{
+      drawEnemy({kind:0,sp:0,ph:0,dead:0},34,74,0,now);ghost(47,72,1);arrow(16,18,16,60);say('⭐ ✓',47,16,'#7dff9a');
+      drawEnemy({kind:1,sp:0,ph:3.1,dead:0},132,74,0,now);say('⭐ ✓',145,58,'#7dff9a');
+      drawEnemy({kind:2,sp:0,ph:0,dead:0},218,24,0,now);say('✗ 🛟',231,72,'#ff6b6b')});
+    scene('danger',['.........','.........','........4','116666111'],()=>{
+      drawPlat({w:80,y:70,ph:0},88,now);ghost(128,70,1);say('◀   ▶',128,104,'#ffd23f',16);
+      say('🔥 ✗',96,122,'#ff6b6b',13);say('💎 ✗',272,56,'#ff6b6b',13)});
+    scene('box',['.........','.........','.........','.........','111111111'],()=>{
+      drawQBox(52,30);ghost(64,128,1);arrow(64,88,64,62);say('⚡🔋🥶🎯',64,20,'#ffd23f',13);
+      ctx.fillStyle='#120a16';rr(ctx,226,40,6,88,3);ctx.fill();ctx.fillStyle='#ffd9c2';rr(ctx,227,41,4,86,2);ctx.fill();
+      for(let i=0;i<5;i++)for(let j=0;j<3;j++){ctx.fillStyle=(i+j)&1?'#120a16':'#fff';ctx.fillRect(232+i*8,42+j*8,8,8)}
+      say('META 🏁',254,84,'#ff8a3d')});
+  }finally{level=null;ctx.setTransform(1,0,0,1,0,0)}
+  guideImgs=out;
+  for(const el of document.querySelectorAll('.gcards'))fillGuide(el);
+}
+function fillGuide(el){
+  if(!guideImgs)return;const es=el.dataset.g==='es';el.replaceChildren();
+  for(const [k,te,de,ts,ds] of GUIDE){const d=document.createElement('div');d.className='gcard';
+    d.innerHTML=`<img src="${guideImgs[k]}" alt=""><b>${es?ts:te}</b><span>${es?ds:de}</span>`;el.append(d)}
+}
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(makeGuide,50));
+
 const INTRO=30;   // segundos del instructivo antes de cada partida
 function openIntro(){$('#introEn').hidden=false;$('#introEs').hidden=true;$('#introHelp').textContent='? Español';$('#introSkip').textContent=role==='solo'?'▶ Skip, I know how to play':'✓ Got it! Waiting for the others…';$('#introSkip').disabled=false;$('#introBox').hidden=false}
 $('#introHelp').onclick=e=>{const es=$('#introEn').hidden=!$('#introEn').hidden;$('#introEs').hidden=!es;e.currentTarget.textContent=es?'English':'? Español'};
@@ -1999,6 +2065,16 @@ function drawEnemy(e,x,y,tt,now){
   ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(ex-7,ey-6);ctx.lineTo(ex-2,ey-4);ctx.moveTo(ex+7,ey-6);ctx.lineTo(ex+2,ey-4);ctx.stroke();
 }
 function iceCube(cx,by){ctx.fillStyle='rgba(160,225,255,.45)';rr(ctx,cx-22,by-46,44,46,8);ctx.fill();ctx.strokeStyle='#e6f8ff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#ffffffaa';rr(ctx,cx-17,by-41,8,16,4);ctx.fill()}
+function drawPlat(m,x,now){
+  const fl=.5+.5*Math.sin(now/120+m.ph),gg=ctx.createRadialGradient(x+m.w/2,m.y+18,2,x+m.w/2,m.y+18,m.w*.6);
+  gg.addColorStop(0,`rgba(255,140,40,${.35+.3*fl})`);gg.addColorStop(1,'rgba(255,90,20,0)');ctx.fillStyle=gg;ctx.fillRect(x-10,m.y,m.w+20,44);
+  ctx.fillStyle='#0e0a10';rr(ctx,x,m.y,m.w,16,8);ctx.fill();
+  ctx.fillStyle='#5a4560';rr(ctx,x+2,m.y+2,m.w-4,12,6);ctx.fill();
+  ctx.fillStyle='#ffb347';for(let k=1;k<6;k++){ell(ctx,x+k*m.w/6,m.y+8,1.8,1.8);ctx.fill()}}
+function drawQBox(x,yy){
+  const gg=ctx.createRadialGradient(x+12,yy+12,2,x+12,yy+12,28);gg.addColorStop(0,'rgba(255,210,63,.5)');gg.addColorStop(1,'rgba(255,210,63,0)');ctx.fillStyle=gg;ctx.fillRect(x-16,yy-16,56,56);
+  ctx.fillStyle='#120a16';rr(ctx,x-1,yy-1,26,26,6);ctx.fill();ctx.fillStyle='#ffb020';rr(ctx,x+1,yy+1,22,22,5);ctx.fill();ctx.fillStyle='#ffd23f';rr(ctx,x+1,yy+1,22,8,5);ctx.fill();
+  ctx.fillStyle='#120a16';ctx.font='900 16px "Baloo 2", sans-serif';ctx.textAlign='center';ctx.fillText('?',x+12,yy+19)}
 function render(t){
   const now=performance.now(),tt=gameT();
   ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);
@@ -2019,18 +2095,12 @@ function render(t){
   for(let c=c0;c<=c1;c++)for(let r=r0;r<=r1;r++){const v=level.s[c*ROWS+r];if(v)drawTile(v,c,r,c*TS,r*TS,now)}
   // plataformas que se mueven
   for(const m of level.mp){const x=mpX(m,tt);if(x<camX-m.w||x>camX+VW)continue;
-    const fl=.5+.5*Math.sin(now/120+m.ph),gg=ctx.createRadialGradient(x+m.w/2,m.y+18,2,x+m.w/2,m.y+18,m.w*.6);
-    gg.addColorStop(0,`rgba(255,140,40,${.35+.3*fl})`);gg.addColorStop(1,'rgba(255,90,20,0)');ctx.fillStyle=gg;ctx.fillRect(x-10,m.y,m.w+20,44);
-    ctx.fillStyle='#0e0a10';rr(ctx,x,m.y,m.w,16,8);ctx.fill();
-    ctx.fillStyle='#5a4560';rr(ctx,x+2,m.y+2,m.w-4,12,6);ctx.fill();
-    ctx.fillStyle='#ffb347';for(let k=1;k<6;k++){ell(ctx,x+k*m.w/6,m.y+8,1.8,1.8);ctx.fill()}}
+    drawPlat(m,x,now)}
   const tint=PISTAS[level.kind||0].tint;if(tint){ctx.globalCompositeOperation='hue';ctx.fillStyle=tint;ctx.fillRect(camX,camY,VW,VH);ctx.globalCompositeOperation='source-over'}
   // cajas sorpresa
   level.boxes.forEach((b,i)=>{if(b.x<camX-30||b.x>camX+VW)return;const taken=takenBoxes.has(i),yy=b.y+(taken?0:Math.sin(now/300+i)*3);
     if(taken){ctx.strokeStyle='#ffd23f55';ctx.lineWidth=2;rr(ctx,b.x,yy,24,24,5);ctx.stroke();return}
-    const gg=ctx.createRadialGradient(b.x+12,yy+12,2,b.x+12,yy+12,28);gg.addColorStop(0,'rgba(255,210,63,.5)');gg.addColorStop(1,'rgba(255,210,63,0)');ctx.fillStyle=gg;ctx.fillRect(b.x-16,yy-16,56,56);
-    ctx.fillStyle='#120a16';rr(ctx,b.x-1,yy-1,26,26,6);ctx.fill();ctx.fillStyle='#ffb020';rr(ctx,b.x+1,yy+1,22,22,5);ctx.fill();ctx.fillStyle='#ffd23f';rr(ctx,b.x+1,yy+1,22,8,5);ctx.fill();
-    ctx.fillStyle='#120a16';ctx.font='900 16px "Baloo 2", sans-serif';ctx.textAlign='center';ctx.fillText('?',b.x+12,yy+19)});
+    drawQBox(b.x,yy)});
   // letreros
   ctx.font='900 11px Nunito, system-ui, sans-serif';ctx.textAlign='center';
   for(let m=Math.ceil(c0/25)*25;m<=c1;m+=25){const g=level.surf[m];if(!m||g<0||level.s[m*ROWS+g-1])continue;const x=m*TS+16,y=g*TS;
