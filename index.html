@@ -408,6 +408,30 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
   <div class="ctl r"><button class="jump" id="tJump" aria-label="Saltar">⤒</button></div>
 </section>
 
+
+<!-- INSTRUCTIVO antes de empezar -->
+<div class="overlay" id="introBox" hidden>
+  <div class="card quiz">
+    <div class="qtop"><h2 style="margin:0">📖 How to play</h2><div class="bigtime" id="introTime">30</div></div>
+    <div><button type="button" class="helpb" id="introHelp" style="width:auto;padding:0 10px;height:28px">? Español</button></div>
+    <div class="howtxt" id="introEn">
+      <p><b>1. ⚡ Answer to get energy.</b> First there is a round of questions. Every correct answer gives you energy.</p>
+      <p><b>2. 🏃 Run and jump.</b> Move with ◀ ▶ (or ← →) and jump with ⤒ (or ↑ / Space). Walking and jumping use energy.</p>
+      <p><b>3. 🔋 Need more?</b> Press <b>⚡ Responder</b> (or E) to answer more questions during the race.</p>
+      <p><b>4. 🏁 Reach the flag</b> at the top of the volcano. Watch out for the lava! 🛟</p>
+      <p><b>Tip:</b> tap <b>?</b> under a question to see the instruction in Spanish. If you fail, read <b>💡 Why?</b></p>
+    </div>
+    <div class="howtxt" id="introEs" hidden>
+      <p><b>1. ⚡ Responde para ganar energía.</b> Primero hay una ronda de preguntas. Cada acierto te da energía.</p>
+      <p><b>2. 🏃 Corre y salta.</b> Muévete con ◀ ▶ (o ← →) y salta con ⤒ (o ↑ / Espacio). Caminar y saltar gastan energía.</p>
+      <p><b>3. 🔋 ¿Te falta?</b> Toca <b>⚡ Responder</b> (o E) para contestar más preguntas durante la carrera.</p>
+      <p><b>4. 🏁 Llega a la bandera</b> en la cima del volcán. ¡Cuidado con la lava! 🛟</p>
+      <p><b>Consejo:</b> toca <b>?</b> debajo de una pregunta para ver la instrucción en español. Si fallas, lee <b>💡 Why?</b></p>
+    </div>
+    <button class="btn y block" id="introSkip">▶ Skip</button>
+  </div>
+</div>
+
 <!-- PREGUNTAS -->
 <div class="overlay" id="quizBox" hidden>
   <div class="card quiz">
@@ -451,7 +475,7 @@ const clean=s=>String(s??'').slice(0,16);
 const hid=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
 function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const screens=['home','howto','soloCfg','login','levels','stats','listen','profile','wait','host','hostRace','podium','kz'];
-function show(id){for(const s of screens)$('#'+s).hidden=s!==id;$('#game').hidden=id!=='game';if(id!=='game')closeQuiz(true);scrollTo(0,0)}
+function show(id){for(const s of screens)$('#'+s).hidden=s!==id;$('#game').hidden=id!=='game';if(id!=='game'){closeQuiz(true);$('#introBox').hidden=true}scrollTo(0,0)}
 
 /* ================= personajes ================= */
 const INK='#2a2440';
@@ -804,7 +828,7 @@ function onRoomPlayer(r){
   if(r.state==='quiz')renderKz();
   else if(r.state==='play'&&r.round!==myRound)startRound(r);
   else if(r.state==='lobby')renderWait();
-  else if(r.state==='done'){if(phase==='warm'||phase==='count'||phase==='race')finishLocal();showPodium()}
+  else if(r.state==='done'){if(phase==='intro'||phase==='warm'||phase==='count'||phase==='race')finishLocal();showPodium()}
   else if(!$('#podium').hidden)showPodium();
 }
 function renderWait(){
@@ -922,13 +946,13 @@ $('#startBtn').onclick=async()=>{
   if(!n){$('#hostMsg').textContent='Espera a que entre al menos un jugador.';return}
   $('#hostMsg').textContent='';
   if(cfg.mode==='quiz')return startQuiz();
-  await roomRef.update({state:'play',round:num(room.round)+1,seed:Math.random()*2**31|0,t0:sNow(),cfg});
+  await roomRef.update({state:'play',round:num(room.round)+1,seed:Math.random()*2**31|0,t0:sNow(),cfg:{...cfg,intro:INTRO}});
 };
 $('#closeRoom').onclick=async()=>{const r=roomRef;clearInterval(hostTimer);roomRef.off();store.del('vd_host');$('#goBackHost').hidden=true;role=null;show('home');await r.remove().catch(()=>{})};
 $('#hrStop').onclick=()=>roomRef.update({state:'done'});
 $('#againBtn').onclick=()=>{if(role==='host'){show('host');$('#startBtn').click()}};
 $('#podLobby').onclick=()=>roomRef.update({state:'lobby'});
-function times(r){const w=r.t0+r.cfg.warm*1000,s=w+3500;return{warmEnd:w,raceStart:s,raceEnd:s+r.cfg.dur*1000}}
+function times(r){const i=r.t0+num(r.cfg.intro,0)*1000,w=i+r.cfg.warm*1000,s=w+3500;return{introEnd:i,warmEnd:w,raceStart:s,raceEnd:s+r.cfg.dur*1000}}
 function hostTick(){
   if(room&&room.state==='quiz'&&role==='host')return kzHostTick();
   if(!room||room.state!=='play'||role!=='host')return;
@@ -942,9 +966,9 @@ function feed(txt){const f=$('#hrFeed');if(f.firstChild&&f.firstChild.textConten
 function drawHost(t){
   if($('#hostRace').hidden||!room||room.state!=='play')return;
   const T=times(room),now=sNow(),mode=room.cfg.mode;
-  const warm=now<T.warmEnd;
-  $('#hrTitle').textContent=warm?'📚 Ronda de preguntas':now<T.raceStart?'¡Preparados!':{meta:'🏁 Primero a la meta',tiempo:'⏱️ Contra reloj',lejos:'🔋 Una sola carga'}[mode];
-  $('#hrTime').textContent=fmt(((warm?T.warmEnd:now<T.raceStart?T.raceStart:T.raceEnd)-now)/1000);
+  const warm=now<T.warmEnd,intro=now<T.introEnd;
+  $('#hrTitle').textContent=intro?'📖 Instructions':warm?'📚 Ronda de preguntas':now<T.raceStart?'¡Preparados!':{meta:'🏁 Primero a la meta',tiempo:'⏱️ Contra reloj',lejos:'🔋 Una sola carga'}[mode];
+  $('#hrTime').textContent=fmt(((intro?T.introEnd:warm?T.warmEnd:now<T.raceStart?T.raceStart:T.raceEnd)-now)/1000);
   const ps=rank(roomPlayers().filter(p=>p.on&&p.r===room.round));
   const W=hcv.clientWidth,lane=64,H=Math.max(1,ps.length)*lane+20,d=Math.min(2,devicePixelRatio||1);
   if(hcv.width!==Math.round(W*d)||hcv.height!==Math.round(H*d)){hcv.width=Math.round(W*d);hcv.height=Math.round(H*d);hcv.style.height=H+'px'}
@@ -982,7 +1006,10 @@ const kzPts=(dt,T)=>Math.round(1000-500*Math.min(1,Math.max(0,dt)/T));   // acie
 const kzBonus=k=>k>=2?Math.min(500,(k-1)*100):0;                         // racha: +100 por acierto seguido, tope +500
 const kzPool=c=>{const th=c.th&&c.th.length?c.th:THEMES.map(t=>t[0]);return BANK.filter(q=>(q.tipo==='mc'||q.tipo==='voc')&&th.includes(q.th)&&(!c.qlv||q.lv===c.qlv))};
 function kzQ(z,i){const q=BANK.find(x=>x.id===z.ids[i]);if(!q)return null;
-  const R=mulberry32(z.seed+i),o=[q.r,...q.list].slice(0,4);for(let k=o.length-1;k>0;k--){const j=R()*(k+1)|0;[o[k],o[j]]=[o[j],o[k]]}return{q,o}}
+  // misma idea en el quiz: por cada bloque de 4 preguntas, la correcta pasa una vez por cada posición (igual para todos: sale de la semilla)
+  const B=mulberry32(z.seed+1e6+(i>>2)),pos=[0,1,2,3];for(let k=3;k>0;k--){const j=B()*(k+1)|0;[pos[k],pos[j]]=[pos[j],pos[k]]}
+  const R=mulberry32(z.seed+i),o=q.list.slice(0,3);for(let k=o.length-1;k>0;k--){const j=R()*(k+1)|0;[o[k],o[j]]=[o[j],o[k]]}
+  o.splice(Math.min(pos[i&3],o.length),0,q.r);return{q,o}}
 function kzPlayers(){return Object.entries((room&&room.players)||{}).filter(([,v])=>v&&typeof v==='object'&&v.on!==false)
   .map(([id,v])=>({id,me:id===uid,qa:v.qa&&typeof v.qa==='object'&&num(v.qa.r)===num(room.round)?{i:num(v.qa.i),c:String(v.qa.c??''),t:num(v.qa.t)}:null}))}
 function kzRank(){const sc=room.sc||{};return Object.entries(room.players||{}).filter(([,v])=>v&&typeof v==='object').map(([id,v])=>{const x=sc[id]||{};
@@ -1312,7 +1339,7 @@ let soloExtra={},soloMsg='',nextLv=0;
 async function startSolo(extra){
   await bankP;role='solo';pin=null;if(extra)soloExtra=extra;soloMsg='';nextLv=0;
   const c={...DEF_CFG,...cfg,...soloExtra};c.dur=Math.max(num(c.dur),DEF_CFG.dur);if(!ENERGY[c.mode])c.mode='meta';   // el modo quiz es solo para salas
-  room={state:'play',round:1,seed:Math.random()*2**31|0,t0:sNow(),cfg:{...c,warm:30},players:{}};
+  room={state:'play',round:1,seed:Math.random()*2**31|0,t0:sNow(),cfg:{...c,warm:30,intro:INTRO},players:{}};
   myRound=-1;startRound(room);
 }
 $('#soloAgain').onclick=()=>startSolo();
@@ -1382,6 +1409,9 @@ function openQuiz(kind){
 function closeQuiz(force){if(!force&&qMode!=='recharge')return;rescueMode=false;qMode='recharge';if(!$('#quizBox').hidden){$('#quizBox').hidden=true;inQuiz(false)}}
 const quizOpen=()=>!$('#quizBox').hidden;
 function inQuiz(v){if(meRef&&role==='player')meRef.update({q:v}).catch(()=>{})}
+// la correcta cae una vez en cada posición por cada bloque de 4 preguntas (orden al azar), para que nunca se vea un patrón
+let posDeck=[];
+function nextPos(n){if(!posDeck.length)posDeck=shuffle([0,1,2,3]);return Math.min(posDeck.pop(),n-1)}
 function nextQ(){
   qLock=false;curQ=pickQ(room.cfg);
   $('#qTag').textContent=TYPES[curQ.tipo]+' · '+(THN[curQ.th]||'Nivel '+curQ.nivel)+({rescue:' · 🛟 salvavidas',bonus:' · 🎁 caja sorpresa',surprise:' · 🎯 sorpresa'}[qMode]||' · vale '+gainOf(curQ)+' ⚡');
@@ -1391,7 +1421,7 @@ function nextQ(){
   $('#qFb').textContent='';$('#qExpl').hidden=true;$('#qNext').hidden=true;$('#qNext').textContent='Siguiente →';
   const body=$('#qBody');body.replaceChildren();
   if(curQ.tipo==='mc'||curQ.tipo==='voc'){
-    const opts=shuffle([curQ.r,...curQ.list]);curQ.opts=opts;
+    const opts=shuffle([...curQ.list]);opts.splice(nextPos(opts.length+1),0,curQ.r);curQ.opts=opts;
     const box=document.createElement('div');box.className='opts';
     opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';const k=document.createElement('kbd');k.textContent=i+1;b.append(k,document.createTextNode(o));b.onclick=()=>check(o,b);box.append(b)});
     body.append(box);
@@ -1600,6 +1630,11 @@ let mode='meta',myRound=-1,phase='lobby',energy=0,correct=0,finishMs=null,outFla
 const P={x:64,y:0,vx:0,vy:0,w:24,h:28,on:false,safeX:64,safeY:0,face:1,run:false,kx:0,plat:null,platX:0,dj:false,lastJump:0};
 const keys={left:false,right:false};
 let jumpQueued=false;
+const INTRO=30;   // segundos del instructivo antes de cada partida
+function openIntro(){$('#introEn').hidden=false;$('#introEs').hidden=true;$('#introHelp').textContent='? Español';$('#introSkip').textContent=role==='solo'?'▶ Skip, I know how to play':'✓ Got it! Waiting for the others…';$('#introSkip').disabled=false;$('#introBox').hidden=false}
+$('#introHelp').onclick=e=>{const es=$('#introEn').hidden=!$('#introEn').hidden;$('#introEs').hidden=!es;e.currentTarget.textContent=es?'English':'? Español'};
+// solo: saltar adelanta el reloj. En sala todos empiezan juntos: solo se cierra para esperar
+$('#introSkip').onclick=()=>{if(phase!=='intro')return;if(role==='solo'){const d=T.introEnd-sNow();room.t0-=d;T=times(room)}else{$('#introSkip').disabled=true;$('#introSkip').textContent='⏳ Starting soon…'}};
 function startRound(r){
   myRound=r.round;mode=r.cfg.mode;T=times(r);
   level=genLevel(r.seed,levelLen(mode));
@@ -1610,12 +1645,13 @@ function startRound(r){
   $('#rechargeBtn').hidden=!ENERGY[mode].recharge;
   show('game');fit();
   phase='warm';
-  if(sNow()<T.warmEnd)openQuiz(true);
+  if(sNow()<T.introEnd){phase='intro';openIntro()}
+  else if(sNow()<T.warmEnd)openQuiz(true);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{})}catch{}
 }
 function finishLocal(){
   if(phase==='end')return;
-  phase='end';closeQuiz(true);pub(true);if(role==='solo')soloEnd();
+  phase='end';$('#introBox').hidden=true;closeQuiz(true);pub(true);if(role==='solo')soloEnd();
   try{wake&&wake.release()}catch{}
   showPodium();
 }
@@ -2097,6 +2133,10 @@ function loop(t){
   paintLive(t);drawHost(t);drawPodium(t);
   if(level&&!$('#game').hidden&&T){
     const now=sNow();
+    if(phase==='intro'){
+      $('#introTime').textContent=Math.max(0,Math.ceil((T.introEnd-now)/1000));
+      if(now>=T.introEnd){$('#introBox').hidden=true;phase='warm';openQuiz(true)}
+    }
     if(phase==='warm'){
       $('#warmTime').textContent=Math.max(0,Math.ceil((T.warmEnd-now)/1000));
       if(now>=T.warmEnd){phase='count';closeQuiz(true)}
